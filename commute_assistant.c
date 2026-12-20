@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <stdbool.h>
+#include <unistd.h>
 
 typedef struct 
 {
@@ -234,7 +235,7 @@ int main(void)
     };
 
     int day_kind = p->tm_wday;
-    day_kind = 2;
+    
     // 平日
     if (1 <= day_kind && day_kind <= 5)
     {
@@ -340,10 +341,13 @@ int main(void)
                 print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
                 printf("授業開始時間 %02d:%02d\n", week[day_kind].class_schedule[index].priode.start_time / 60, week[day_kind].class_schedule[index].priode.start_time % 60);
 
-
+                sleep(30);
                 while (true)
                 {
-
+                    printf("\033[H\033[J");
+                    fflush(stdout);
+                    print_now_next_class_info(week[day_kind]);
+                    sleep(60);
                 }
                 break;
             }
