@@ -2,6 +2,7 @@
 #include <time.h>
 #include <math.h>
 #include <string.h>
+#include <stdbool.h>
 
 typedef struct 
 {
@@ -42,7 +43,7 @@ TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
-int determin_return_train(int now_time, TrainSchedule *timetable, int return_counter);
+int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 void print_converted_time(int minutes);
 
 int main(void)
@@ -53,7 +54,7 @@ int main(void)
     #define TIME_PREPARE 90
     #define TIME_BETWEEN_HOME_STATION_SUNNY 15
     #define TIME_BETWEEN_HOME_STATION_RAINY 35
-    #define TIME_BRTWEEN_STATION_UNIVERSITY 15
+    #define TIME_BRTWEEN_STATION_UNIVERSITY 13
 
     // 各限の情報
     Priode first_priode;
@@ -232,13 +233,13 @@ int main(void)
     };
 
     int day_kind = p->tm_wday;
-
+    
     // 平日
     if (1 <= day_kind && day_kind <= 5)
     {
         while (true)
         {
-            char *s;
+            char s[10];
             
             printf("commute or return?\n");
             scanf("%s", s);
@@ -264,6 +265,7 @@ int main(void)
                 fclose(f_commute);
 
                 // 今日の時間割を表示する
+                printf("\n");
                 print_class_schedule(week[day_kind].class_schedule);
                 float n;
                 printf("\n");
@@ -313,6 +315,7 @@ int main(void)
                 print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
                 printf("電車の到着時刻 ");
                 print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
+                printf("授業開始時間 %02d:%02d\n", week[day_kind].class_schedule[index].priode.start_time / 60, week[day_kind].class_schedule[index].priode.start_time % 60);
 
                 printf("\n");
 
@@ -325,6 +328,7 @@ int main(void)
                 print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
                 printf("電車の到着時刻 ");
                 print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
+                printf("授業開始時間 %02d:%02d\n", week[day_kind].class_schedule[index].priode.start_time / 60, week[day_kind].class_schedule[index].priode.start_time % 60);
 
                 break;
             }
@@ -369,7 +373,7 @@ int main(void)
                     }
                     else if (i == 2)
                     {
-                        int priode;
+                        float priode;
                         printf("何限後に帰る: ");
                         scanf("%f", &priode);
 
@@ -384,7 +388,7 @@ int main(void)
                             index = (int)priode;
                         }
 
-                        int first_train_index = determin_first_train(week[day_kind].class_schedule->priode.end_time, return_weekday_timetable, counter_return);
+                        int first_train_index = determin_first_train(week[day_kind].class_schedule[index].priode.end_time, return_weekday_timetable, counter_return);
                         for (int i = 0; i < 3; i++)
                         {
                             printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
@@ -557,7 +561,7 @@ int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_co
 }
 
 // 今から最速で乗れる電車のindex
-int determin_first_train(int now_time, TrainSchedule *timetable, int counter)
+int determin_first_train(int start_time, TrainSchedule *timetable, int counter)
 {
     int left = 0;
     int right = counter - 1;
@@ -570,11 +574,11 @@ int determin_first_train(int now_time, TrainSchedule *timetable, int counter)
             return 0;
         }
 
-        if (timetable[mid].depart_time < now_time)
+        if (timetable[mid].depart_time < start_time)
         {
             left = mid + 1;
         }
-        else if (timetable[mid - 1].depart_time < now_time)
+        else if (timetable[mid - 1].depart_time < start_time)
         {
             return mid;
         }
