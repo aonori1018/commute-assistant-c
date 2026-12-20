@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <math.h>
+#include <string.h>
 
 typedef struct 
 {
@@ -41,9 +42,10 @@ TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
+int determin_return_train(int now_time, TrainSchedule *timetable, int return_counter);
 void print_converted_time(int minutes);
 
-int main(int argc, char *argv[])
+int main(void)
 {
     time_t now = time(NULL);
     struct tm *p = localtime(&now);
@@ -234,101 +236,167 @@ int main(int argc, char *argv[])
     // 平日
     if (1 <= day_kind && day_kind <= 5)
     {
-        // ダイヤを取得する
-        FILE *f_commute = fopen("commute_weekday_timetable.txt", "r");
-        if (f_commute == NULL)
+        while (true)
         {
-            printf("Could not open commute_weekday_timetable\n");
-            return 1;
+            char *s;
+            
+            printf("commute or return?\n");
+            scanf("%s", s);
+
+            if (strcmp(s, "commute") == 0)
+            {
+                // ダイヤを取得する
+                FILE *f_commute = fopen("commute_weekday_timetable.txt", "r");
+                if (f_commute == NULL)
+                {
+                    printf("Could not open commute_weekday_timetable\n");
+                    return 1;
+                }
+
+                char line_commute[20];
+                int counter_commute = 0;
+                while (fgets(line_commute, sizeof(line_commute), f_commute) != NULL)
+                {
+                    commute_weekday_timetable[counter_commute] = convert(line_commute);
+                    counter_commute++;
+                }
+
+                fclose(f_commute);
+
+                // 今日の時間割を表示する
+                print_class_schedule(week[day_kind].class_schedule);
+                float n;
+                printf("\n");
+                printf("何限から: ");
+                scanf("%f", &n);
+
+                //class_schedule[index]がn限を指すようにindexを設定する
+                int index;
+                if (n < 3)
+                {
+                    index = (int)ceil(n) - 1;
+                }
+                else
+                {
+                    index = (int)n;
+                }
+
+                // n限の開始時間
+                int limit_time = week[day_kind].class_schedule[index].priode.start_time;
+
+                // 駅に到着するリミット
+                int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
+
+                // 間に合う最後の電車を確定させる
+                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, counter_commute);
+                if (index_last_train == -1)
+                {
+                    printf("No train exsist\n");
+                    return 1;
+                }
+
+                // 家を出る時間
+                int leave_time_sunny = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_SUNNY;
+                int leave_time_rainy = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_RAINY;
+
+                // 起床時刻
+                int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
+                int getup_time_rainy = leave_time_rainy - TIME_PREPARE; 
+
+                printf("\n");
+                printf("晴れの日\n");
+                printf("起床時刻: ");
+                print_converted_time(getup_time_sunny);
+                printf("家出る時間: ");
+                print_converted_time(leave_time_sunny);
+                printf("電車の出発時刻 ");
+                print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
+                printf("電車の到着時刻 ");
+                print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
+
+                printf("\n");
+
+                printf("雨の日\n");
+                printf("起床時刻: ");
+                print_converted_time(getup_time_rainy);
+                printf("家出る時間: ");
+                print_converted_time(leave_time_rainy);
+                printf("電車の出発時刻 ");
+                print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
+                printf("電車の到着時刻 ");
+                print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
+
+                break;
+            }
+
+            else if (strcmp(s, "return") == 0)
+            {
+                // ダイヤを取得する
+                FILE *f_return = fopen("return_weekday_timetable.txt", "r");
+                if (f_return == NULL)
+                {
+                    printf("Could not open return_weekday_timetable\n");
+                    return 1;
+                }
+
+                char line_return[20];
+                int counter_return = 0;
+                while (fgets(line_return, sizeof(line_return), f_return) != NULL)
+                {
+                    return_weekday_timetable[counter_return] = convert(line_return);
+                    counter_return++;
+                }
+
+                fclose(f_return); 
+
+                while (true)
+                {
+                    int i;
+                    printf("今すぐ -> 1\n");
+                    printf("授業後 -> 2\n");
+                    scanf("%d", &i);
+
+                    if (i == 1)
+                    {
+                        int now_minutes = p->tm_hour * 60 + p->tm_min;
+                        int first_train_index = determin_first_train(now_minutes, return_weekday_timetable, counter_return);
+
+                        for (int i = 0; i < 3; i++)
+                        {
+                            printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
+                        }
+                        break;
+                    }
+                    else if (i == 2)
+                    {
+                        int priode;
+                        printf("何限後に帰る: ");
+                        scanf("%f", &priode);
+
+                        //class_schedule[index]が指定された限を指すようにindexを設定する
+                        int index;
+                        if (priode < 3)
+                        {
+                            index = (int)ceil(priode) - 1;
+                        }
+                        else
+                        {
+                            index = (int)priode;
+                        }
+
+                        int first_train_index = determin_first_train(week[day_kind].class_schedule->priode.end_time, return_weekday_timetable, counter_return);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
+                        }
+
+                        break;
+                    }
+                }
+
+                break;
+            }
         }
-        FILE *f_return = fopen("return_weekday_timetable.txt", "r");
-        if (f_return == NULL)
-        {
-            printf("Could not open return_weekday_timetable\n");
-            return 1;
-        }
-
-        char line_commute[20];
-        int counter_commute = 0;
-        while (fgets(line_commute, sizeof(line_commute), f_commute) != NULL)
-        {
-            commute_weekday_timetable[counter_commute] = convert(line_commute);
-            counter_commute++;
-        }
-
-        char line_return[20];
-        int counter_return = 0;
-        while (fgets(line_return, sizeof(line_return), f_return) != NULL)
-        {
-            return_weekday_timetable[counter_return] = convert(line_return);
-            counter_return++;
-        }
-
-        fclose(f_commute);
-        fclose(f_return);
-
-        // 今日の時間割を表示する
-        print_class_schedule(week[day_kind].class_schedule);
-        float n;
-        printf("\n");
-        printf("何限から: ");
-        scanf("%f", &n);
-
-        //class_schedule[index]がn限を指すようにindexを設定する
-        int index;
-        if (n < 3)
-        {
-            index = (int)ceil(n) - 1;
-        }
-        else
-        {
-            index = (int)n;
-        }
-
-        // n限の開始時間
-        int limit_time = week[day_kind].class_schedule[index].priode.start_time;
-
-        // 駅に到着するリミット
-        int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
-
-        // 間に合う最後の電車を確定させる
-        int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, counter_commute);
-        if (index_last_train == -1)
-        {
-            printf("No train exsist\n");
-            return 1;
-        }
-
-        // 家を出る時間
-        int leave_time_sunny = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_SUNNY;
-        int leave_time_rainy = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_RAINY;
-
-        // 起床時刻
-        int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-        int getup_time_rainy = leave_time_rainy - TIME_PREPARE; 
-
-        printf("\n");
-        printf("晴れの日\n");
-        printf("起床時刻: ");
-        print_converted_time(getup_time_sunny);
-        printf("家出る時間: ");
-        print_converted_time(leave_time_sunny);
-        printf("電車の出発時刻 ");
-        print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
-        printf("電車の到着時刻 ");
-        print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
-
-        printf("\n");
-
-        printf("雨の日\n");
-        printf("起床時刻: ");
-        print_converted_time(getup_time_rainy);
-        printf("家出る時間: ");
-        print_converted_time(leave_time_rainy);
-        printf("電車の出発時刻 ");
-        print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
-        printf("電車の到着時刻 ");
-        print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
     }
     
     //休日
@@ -483,6 +551,36 @@ int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_co
         else
         {
             left = mid + 1;
+        }
+    }
+    return -1;
+}
+
+// 今から最速で乗れる電車のindex
+int determin_first_train(int now_time, TrainSchedule *timetable, int counter)
+{
+    int left = 0;
+    int right = counter - 1;
+    while (left <= right)
+    {
+        int mid = (left + right) / 2;
+
+        if (mid == 0)
+        {
+            return 0;
+        }
+
+        if (timetable[mid].depart_time < now_time)
+        {
+            left = mid + 1;
+        }
+        else if (timetable[mid - 1].depart_time < now_time)
+        {
+            return mid;
+        }
+        else
+        {
+            right = mid - 1;
         }
     }
     return -1;
