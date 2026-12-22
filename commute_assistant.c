@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <ctype.h>
+# include <stdlib.h>
 
 typedef struct 
 {
@@ -63,6 +64,7 @@ TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 void print_now_next_class_info(Day day);
+bool in_n(char s[4]);
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
 int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 void print_converted_time(int minutes);
@@ -238,17 +240,34 @@ int main(void)
     int day_kind = p->tm_wday;
  
     // 前日19時以降に翌日の情報を出す
-    if (p->tm_hour >= 19)
+    if (true)
     {
         while (true)
         {
             printf("明日の予定を確認する y/n\n");
-            
             char c;
-            scanf("%c", &c);
+            int counter = 0;
+            char s;
+            do
+            {
+                scanf("%c", &s);
+                counter++;
+                if (counter == 1)
+                {
+                    c = s;
+                }
+                else if (counter == 3)
+                {
+                    c = '\n';
+                    while (s != '\n')
+                    {
+                        scanf("%c", &s);
+                    }
+                }
+            } while (s != '\n');
 
             printf("\n");
-            
+
             if (c == 'n')
             {
                 break;
@@ -264,7 +283,7 @@ int main(void)
                     break;
                 }
 
-                    // ダイヤを取得する
+                // ダイヤを取得する
                 FILE *f_commute = fopen("commute_weekday_timetable.txt", "r");
                 if (f_commute == NULL)
                 {
@@ -283,10 +302,33 @@ int main(void)
                 fclose(f_commute);
 
                 float n;
-                printf("何限から: ");
-                scanf("%f", &n);
+                char s[4];
+                while (true)
+                {
+                    printf("何限から: ");
+                    fgets(s, sizeof(s), stdin);
+                    n = atof(s);
 
-                printf("\n");
+                    while (!(in_n(s)))
+                    {
+                        fgets(s, sizeof(s), stdin);
+                    }
+
+                    printf("\n");
+
+                    if (n == 1 ||
+                        n == 2 ||
+                        n == 3 ||
+                        n == 4 ||
+                        n == 5)
+                    {
+                        break;
+                    }
+                    else if (2 < n && n < 3)
+                    {
+                        break;
+                    }
+                }
 
                 //class_schedule[index]がn限を指すようにindexを設定する
                 int index;
@@ -777,7 +819,18 @@ void print_now_next_class_info(Day day)
     }
 }
 
-
+// 配列の中に'\n'があるか判定する
+bool in_n(char s[4])
+{
+    for (int i = 0; i < 4; i++)
+    {
+        if (s[i] == '\n')
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter)
 {
