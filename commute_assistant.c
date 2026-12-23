@@ -5,30 +5,27 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <ctype.h>
-# include <stdlib.h>
+#include <stdlib.h>
 
-typedef struct 
+typedef struct
 {
     int depart_time;
     int arrival_time;
-}
-TrainSchedule;
+} TrainSchedule;
 
 typedef struct
 {
     char *number;
     int start_time;
     int end_time;
-}
-Priode;
+} Priode;
 
 typedef struct
 {
     Priode priode;
     char *class_name;
     char *place;
-}
-Class;
+} Class;
 
 typedef struct
 {
@@ -36,8 +33,7 @@ typedef struct
     Class *class_schedule;
     TrainSchedule *commute_timetable;
     TrainSchedule *return_timetable;
-}
-Day;
+} Day;
 
 // 各限の情報
 Priode first_priode;
@@ -64,7 +60,8 @@ TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 void print_now_next_class_info(Day day);
-bool in_n(char s[4]);
+bool in_n(char *s);
+float get_priod(void);
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
 int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 void print_converted_time(int minutes);
@@ -74,10 +71,10 @@ int main(void)
     time_t now = time(NULL);
     struct tm *p = localtime(&now);
 
-    #define TIME_PREPARE 90
-    #define TIME_BETWEEN_HOME_STATION_SUNNY 15
-    #define TIME_BETWEEN_HOME_STATION_RAINY 35
-    #define TIME_BRTWEEN_STATION_UNIVERSITY 13
+#define TIME_PREPARE 90
+#define TIME_BETWEEN_HOME_STATION_SUNNY 15
+#define TIME_BETWEEN_HOME_STATION_RAINY 35
+#define TIME_BRTWEEN_STATION_UNIVERSITY 13
 
     // 一限 8:50 -> 10:20
     first_priode.number = "一限";
@@ -108,12 +105,12 @@ int main(void)
     second_latehalf_priode.number = "二限";
     second_latehalf_priode.start_time = 680;
     second_latehalf_priode.end_time = 720;
-    
+
     // 昼 12:10 -> 12:50
     lunch_priode.number = "昼休み";
     lunch_priode.start_time = 730;
     lunch_priode.end_time = 770;
-    
+
     // 三限 13:00 -> 14:30
     third_priode.number = "三限";
     third_priode.start_time = 780;
@@ -129,7 +126,6 @@ int main(void)
     third_latehalf_priode.start_time = 830;
     third_latehalf_priode.end_time = 870;
 
-    
     // 四限 14:40 -> 16:10
     fourth_priode.number = "四限";
     fourth_priode.start_time = 880;
@@ -144,7 +140,7 @@ int main(void)
     fourth_latehalf_priode.number = "四限";
     fourth_latehalf_priode.start_time = 930;
     fourth_latehalf_priode.end_time = 970;
-    
+
     // 五限 16:20 -> 17:50
     fifth_priode.number = "五限";
     fifth_priode.start_time = 980;
@@ -162,85 +158,85 @@ int main(void)
 
     // 月曜日の時間割を設定する
     Class Monday_class_schedule[6] =
-    {
-        {.priode = first_priode, "データサイエンス概論", "オンライン"},
-        {.priode = second_priode, "なし", "なし"},
-        {.priode = lunch_priode, "Active English", "7502"},
-        {.priode = third_priode, "関わりの心理学", "K603"},
-        {.priode = fourth_priode, "プログラミング基礎", "カナル会館3階"},
-        {.priode = fifth_priode, "プログラミング基礎", "カナル会館3階"},
+        {
+            {.priode = first_priode, "データサイエンス概論", "オンライン"},
+            {.priode = second_priode, "なし", "なし"},
+            {.priode = lunch_priode, "Active English", "7502"},
+            {.priode = third_priode, "関わりの心理学", "K603"},
+            {.priode = fourth_priode, "プログラミング基礎", "カナル会館3階"},
+            {.priode = fifth_priode, "プログラミング基礎", "カナル会館3階"},
     };
 
     // 火曜日の時間割を設定する
     Class Tuesday_class_schedule[6] =
-    {
-        {.priode = first_priode, "計測実験(講義)", "K302"},
-        {.priode = second_latehalf_priode, "Active English", "7502"},
-        {.priode = lunch_priode, "なし", "なし"},
-        {.priode = third_priode, "線形代数(講義)", "K505"},
-        {.priode = fourth_priode, "経済政策入門", "K606"},
-        {.priode = fifth_priode, "計算機概論", "K504"},
+        {
+            {.priode = first_priode, "計測実験(講義)", "K302"},
+            {.priode = second_latehalf_priode, "Active English", "7502"},
+            {.priode = lunch_priode, "なし", "なし"},
+            {.priode = third_priode, "線形代数(講義)", "K505"},
+            {.priode = fourth_priode, "経済政策入門", "K606"},
+            {.priode = fifth_priode, "計算機概論", "K504"},
     };
 
     // 水曜日の時間割を設定する
     Class Wednesday_class_schedule[6] =
-    {
-        {.priode = first_priode, "解析学(講義)", "K606"},
-        {.priode = second_earlyhalf_priode, "Active English", "7502"},
-        {.priode = lunch_priode, "なし", "なし"},
-        {.priode = third_priode, "なし", "なし"},
-        {.priode = fourth_priode, "解析学(演習)", "K406"},
-        {.priode = fifth_priode, "なし", "なし"},
+        {
+            {.priode = first_priode, "解析学(講義)", "K606"},
+            {.priode = second_earlyhalf_priode, "Active English", "7502"},
+            {.priode = lunch_priode, "なし", "なし"},
+            {.priode = third_priode, "なし", "なし"},
+            {.priode = fourth_priode, "解析学(演習)", "K406"},
+            {.priode = fifth_priode, "なし", "なし"},
     };
 
     // 木曜日の時間割を設定する
     Class Thursday_class_schedule[6] =
-    {
-        {.priode = first_priode, "なし", "なし"},
-        {.priode = second_priode, "なし", "なし"},
-        {.priode = lunch_priode, "Active English", "7502"},
-        {.priode = third_priode, "統計的方法", "K505"},
-        {.priode = fourth_priode, "なし", "なし"},
-        {.priode = fifth_priode, "なし", "なし"},
+        {
+            {.priode = first_priode, "なし", "なし"},
+            {.priode = second_priode, "なし", "なし"},
+            {.priode = lunch_priode, "Active English", "7502"},
+            {.priode = third_priode, "統計的方法", "K505"},
+            {.priode = fourth_priode, "なし", "なし"},
+            {.priode = fifth_priode, "なし", "なし"},
     };
 
     // 金曜日の時間割を設定する
     Class Friday_class_schedule[6] =
-    {
-        {.priode = first_priode, "線形代数(演習)", "K207"},
-        {.priode = second_priode, "なし", "なし"},
-        {.priode = lunch_priode, "Active English", "7502"},
-        {.priode = third_priode, "なし", "なし"},
-        {.priode = fourth_priode, "計測実験", "実験室"},
-        {.priode = fifth_priode, "計測実験", "実験室"},
+        {
+            {.priode = first_priode, "線形代数(演習)", "K207"},
+            {.priode = second_priode, "なし", "なし"},
+            {.priode = lunch_priode, "Active English", "7502"},
+            {.priode = third_priode, "なし", "なし"},
+            {.priode = fourth_priode, "計測実験", "実験室"},
+            {.priode = fifth_priode, "計測実験", "実験室"},
     };
 
     // 休日の時間割を設定する
     Class holiday_class_schedule[6] =
-    {
-        {.priode = first_priode, "なし", "なし"},
-        {.priode = second_priode, "なし", "なし"},
-        {.priode = lunch_priode, "なし", "なし"},
-        {.priode = third_priode, "なし", "なし"},
-        {.priode = fourth_priode, "なし", "なし"},
-        {.priode = fifth_priode, "なし", "なし"},
+        {
+            {.priode = first_priode, "なし", "なし"},
+            {.priode = second_priode, "なし", "なし"},
+            {.priode = lunch_priode, "なし", "なし"},
+            {.priode = third_priode, "なし", "なし"},
+            {.priode = fourth_priode, "なし", "なし"},
+            {.priode = fifth_priode, "なし", "なし"},
     };
 
     Day week[7] =
-    {
-        {"Sunday", holiday_class_schedule, commute_holiday_timetable, return_holiday_timetable},
-        {"Monday", Monday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
-        {"Tuesday", Tuesday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
-        {"Wednesday", Wednesday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
-        {"Thursday", Thursday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
-        {"Friday", Friday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
-        {"Saturday", holiday_class_schedule, commute_holiday_timetable, return_holiday_timetable},
+        {
+            {"Sunday", holiday_class_schedule, commute_holiday_timetable, return_holiday_timetable},
+            {"Monday", Monday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
+            {"Tuesday", Tuesday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
+            {"Wednesday", Wednesday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
+            {"Thursday", Thursday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
+            {"Friday", Friday_class_schedule, commute_weekday_timetable, return_weekday_timetable},
+            {"Saturday", holiday_class_schedule, commute_holiday_timetable, return_holiday_timetable},
     };
 
     int day_kind = p->tm_wday;
- 
+
     // 前日19時以降に翌日の情報を出す
-    if (true)
+    if (p->tm_hour >= 19)
     {
         while (true)
         {
@@ -301,36 +297,9 @@ int main(void)
 
                 fclose(f_commute);
 
-                float n;
-                char s[4];
-                while (true)
-                {
-                    printf("何限から: ");
-                    fgets(s, sizeof(s), stdin);
-                    n = atof(s);
+                float n = get_priod();
 
-                    while (!(in_n(s)))
-                    {
-                        fgets(s, sizeof(s), stdin);
-                    }
-
-                    printf("\n");
-
-                    if (n == 1 ||
-                        n == 2 ||
-                        n == 3 ||
-                        n == 4 ||
-                        n == 5)
-                    {
-                        break;
-                    }
-                    else if (2 < n && n < 3)
-                    {
-                        break;
-                    }
-                }
-
-                //class_schedule[index]がn限を指すようにindexを設定する
+                // class_schedule[index]がn限を指すようにindexを設定する
                 int index;
                 if (n < 3)
                 {
@@ -361,7 +330,7 @@ int main(void)
 
                 // 起床時刻
                 int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-                int getup_time_rainy = leave_time_rainy - TIME_PREPARE; 
+                int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
 
                 printf("晴れの日\n");
                 printf("起床時刻: ");
@@ -406,14 +375,20 @@ int main(void)
         while (true)
         {
             char s[10];
-
+            char sub_s[10];
             // 行きか帰りか選ぶ
             printf("commute or return?\n");
-            scanf("%s", s);
-            
+            fgets(sub_s, sizeof(sub_s), stdin);
+            strcpy(s, sub_s);
+
+            while (!in_n(sub_s))
+            {
+                fgets(sub_s, sizeof(sub_s), stdin);
+            }
+
             printf("\n");
 
-            if (strcmp(s, "commute") == 0)
+            if (strcmp(s, "commute\n") == 0)
             {
                 // ダイヤを取得する
                 FILE *f_commute = fopen("commute_weekday_timetable.txt", "r");
@@ -433,13 +408,11 @@ int main(void)
 
                 fclose(f_commute);
 
-                float n;
-                printf("何限から: ");
-                scanf("%f", &n);
+                float n = get_priod();
 
                 printf("\n");
 
-                //class_schedule[index]がn限を指すようにindexを設定する
+                // class_schedule[index]がn限を指すようにindexを設定する
                 int index;
                 if (n < 3)
                 {
@@ -470,7 +443,7 @@ int main(void)
 
                 // 起床時刻
                 int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-                int getup_time_rainy = leave_time_rainy - TIME_PREPARE; 
+                int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
 
                 printf("晴れの日\n");
                 printf("起床時刻: ");
@@ -507,7 +480,7 @@ int main(void)
                 break;
             }
 
-            else if (strcmp(s, "return") == 0)
+            else if (strcmp(s, "return\n") == 0)
             {
                 // ダイヤを取得する
                 FILE *f_return = fopen("return_weekday_timetable.txt", "r");
@@ -525,18 +498,25 @@ int main(void)
                     counter_return++;
                 }
 
-                fclose(f_return); 
+                fclose(f_return);
 
                 while (true)
                 {
-                    int i;
+                    char s[3];
+                    char sub_s[3];
                     printf("今すぐ -> 1\n");
                     printf("授業後 -> 2\n");
-                    scanf("%d", &i);
+                    fgets(sub_s, sizeof(sub_s), stdin);
+                    strcpy(s, sub_s);
+
+                    while (!in_n(sub_s))
+                    {
+                        fgets(sub_s, sizeof(sub_s), stdin);
+                    }
 
                     printf("\n");
 
-                    if (i == 1)
+                    if (strcmp(s, "1\n") == 0)
                     {
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
                         int first_train_index = determin_first_train(now_minutes, return_weekday_timetable, counter_return);
@@ -547,15 +527,13 @@ int main(void)
                         }
                         break;
                     }
-                    else if (i == 2)
+                    else if (strcmp(s, "2\n") == 0)
                     {
-                        float priode;
-                        printf("何限の後に帰る: ");
-                        scanf("%f", &priode);
+                        float priode = get_priod();
 
                         printf("\n");
 
-                        //class_schedule[index]が指定された限を指すようにindexを設定する
+                        // class_schedule[index]が指定された限を指すようにindexを設定する
                         int index;
                         if (priode < 3)
                         {
@@ -580,10 +558,10 @@ int main(void)
             }
         }
     }
-    
-    //休日
+
+    // 休日
     else
-    {   
+    {
         printf("今日は学校休み\n");
         printf("\n");
 
@@ -653,7 +631,7 @@ int main(void)
 
                         // 起床時刻
                         int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-                        int getup_time_rainy = leave_time_rainy - TIME_PREPARE; 
+                        int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
 
                         printf("\n");
                         printf("晴れの日\n");
@@ -717,7 +695,7 @@ int main(void)
                 }
 
                 fclose(f_return);
-                
+
                 int now_minutes = p->tm_hour * 60 + p->tm_min;
                 int first_train_index = determin_first_train(now_minutes, return_holiday_timetable, counter_return);
 
@@ -777,7 +755,7 @@ void print_class_schedule(Class class_schedule[6])
 void print_now_next_class_info(Day day)
 {
     time_t now = time(NULL);
-    struct tm *p = localtime(&now); 
+    struct tm *p = localtime(&now);
 
     int now_min = p->tm_hour * 60 + p->tm_min;
 
@@ -787,7 +765,7 @@ void print_now_next_class_info(Day day)
         {
             if (i <= 4)
             {
-                printf("今: %s %s %s ~%02d:%02d\n", day.class_schedule[i].priode.number,  day.class_schedule[i].class_name, day.class_schedule[i].place, day.class_schedule[i].priode.end_time / 60, day.class_schedule[i].priode.end_time % 60);
+                printf("今: %s %s %s ~%02d:%02d\n", day.class_schedule[i].priode.number, day.class_schedule[i].class_name, day.class_schedule[i].place, day.class_schedule[i].priode.end_time / 60, day.class_schedule[i].priode.end_time % 60);
                 printf("次: %s %s %s %02d:%02d~\n", day.class_schedule[i + 1].priode.number, day.class_schedule[i + 1].class_name, day.class_schedule[i + 1].place, day.class_schedule[i + 1].priode.start_time / 60, day.class_schedule[i + 1].priode.start_time % 60);
             }
 
@@ -820,9 +798,10 @@ void print_now_next_class_info(Day day)
 }
 
 // 配列の中に'\n'があるか判定する
-bool in_n(char s[4])
+bool in_n(char *s)
 {
-    for (int i = 0; i < 4; i++)
+    int len = sizeof(s);
+    for (int i = 0; i < len; i++)
     {
         if (s[i] == '\n')
         {
@@ -830,6 +809,38 @@ bool in_n(char s[4])
         }
     }
     return false;
+}
+
+// 何限かを得る
+float get_priod(void)
+{
+    char s[4];
+    while (true)
+    {
+        printf("何限から: ");
+        fgets(s, sizeof(s), stdin);
+        float n = atof(s);
+
+        while (!(in_n(s)))
+        {
+            fgets(s, sizeof(s), stdin);
+        }
+
+        printf("\n");
+
+        if (n == 1 ||
+            n == 2 ||
+            n == 3 ||
+            n == 4 ||
+            n == 5)
+        {
+            return n;
+        }
+        else if (2 < n && n < 3)
+        {
+            return n;
+        }
+    }
 }
 
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter)
