@@ -66,6 +66,10 @@ int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_co
 int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 int get_limit_time(int time);
 void print_converted_time(int minutes);
+void get_commute_or_return(char s[10]);
+int get_index(float n);
+FILE *open_commute_timetable(char *s);
+FILE *open_return_timetable(char *s);
 
 int main(void)
 {
@@ -281,10 +285,9 @@ int main(void)
                 }
 
                 // ダイヤを取得する
-                FILE *f_commute = fopen("commute_weekday_timetable.txt", "r");
+                FILE *f_commute = open_commute_timetable("weekday"); 
                 if (f_commute == NULL)
                 {
-                    printf("Could not open commute_weekday_timetable\n");
                     return 1;
                 }
 
@@ -301,15 +304,7 @@ int main(void)
                 float n = get_priod();
 
                 // class_schedule[index]がn限を指すようにindexを設定する
-                int index;
-                if (n < 3)
-                {
-                    index = (int)ceil(n) - 1;
-                }
-                else
-                {
-                    index = (int)n;
-                }
+                int index = get_index(n);
 
                 // n限の開始時間
                 int limit_time = week[day_kind + 1].class_schedule[index].priode.start_time;
@@ -376,26 +371,16 @@ int main(void)
         while (true)
         {
             char s[10];
-            char sub_s[10];
-            // 行きか帰りか選ぶ
-            printf("commute or return?\n");
-            fgets(sub_s, sizeof(sub_s), stdin);
-            strcpy(s, sub_s);
-
-            while (!in_n(10, sub_s))
-            {
-                fgets(sub_s, sizeof(sub_s), stdin);
-            }
+            get_commute_or_return(s);
 
             printf("\n");
 
             if (strcmp(s, "commute\n") == 0)
             {
                 // ダイヤを取得する
-                FILE *f_commute = fopen("commute_weekday_timetable.txt", "r");
+                FILE *f_commute = open_commute_timetable("weekday");
                 if (f_commute == NULL)
                 {
-                    printf("Could not open commute_weekday_timetable\n");
                     return 1;
                 }
 
@@ -414,15 +399,7 @@ int main(void)
                 printf("\n");
 
                 // class_schedule[index]がn限を指すようにindexを設定する
-                int index;
-                if (n < 3)
-                {
-                    index = (int)ceil(n) - 1;
-                }
-                else
-                {
-                    index = (int)n;
-                }
+                int index = get_index(n);
 
                 // n限の開始時間
                 int limit_time = week[day_kind].class_schedule[index].priode.start_time;
@@ -484,10 +461,9 @@ int main(void)
             else if (strcmp(s, "return\n") == 0)
             {
                 // ダイヤを取得する
-                FILE *f_return = fopen("return_weekday_timetable.txt", "r");
+                FILE *f_return = open_return_timetable("weekday");
                 if (f_return == NULL)
                 {
-                    printf("Could not open return_weekday_timetable\n");
                     return 1;
                 }
 
@@ -554,15 +530,7 @@ int main(void)
                         printf("\n");
 
                         // class_schedule[index]が指定された限を指すようにindexを設定する
-                        int index;
-                        if (priode < 3)
-                        {
-                            index = (int)ceil(priode) - 1;
-                        }
-                        else
-                        {
-                            index = (int)priode;
-                        }
+                        int index = get_index(priode);
 
                         int first_train_index = determin_first_train(week[day_kind].class_schedule[index].priode.end_time, return_weekday_timetable, counter_return);
                         for (int i = 0; i < 3; i++)
@@ -585,26 +553,17 @@ int main(void)
         printf("今日は学校休み\n");
         printf("\n");
 
-        char s[10];
-        char sub_s[10];
         while (true)
         {
-            printf("commute or return?\n");
-            fgets(sub_s, sizeof(sub_s), stdin);
-            strcpy(s, sub_s);
-
-            while (!in_n(10, sub_s))
-            {
-                fgets(sub_s, sizeof(sub_s), stdin);
-            }
+            char s[10];
+            get_commute_or_return(s);
 
             if (strcmp(s, "commute\n") == 0)
             {
                 // ダイヤを取得する
-                FILE *f_commute = fopen("commute_holiday_timetable.txt", "r");
+                FILE *f_commute = open_commute_timetable("holiday");
                 if (f_commute == NULL)
                 {
-                    printf("Counld not open commute_holiday_timetable\n");
                     return 1;
                 }
 
@@ -732,10 +691,9 @@ int main(void)
 
             else if (strcmp(s, "return\n") == 0)
             {
-                FILE *f_return = fopen("return_holiday_timetable.txt", "r");
+                FILE *f_return = open_return_timetable("holiday");
                 if (f_return == NULL)
                 {
-                    printf("Counld not open return_holiday_timetaable\n");
                     return 1;
                 }
 
@@ -777,7 +735,7 @@ int main(void)
                         printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
                     }
                 }
-                
+
                 break;
             }
         }
@@ -1007,4 +965,65 @@ int get_limit_time(int time)
 void print_converted_time(int minutes)
 {
     printf("%02d:%02d\n", minutes / 60, minutes % 60);
+}
+
+// commuteかreturnを得る
+void get_commute_or_return(char s[10])
+{
+    char sub_s[10];
+    // 行きか帰りか選ぶ
+    printf("commute or return?\n");
+    fgets(sub_s, sizeof(sub_s), stdin);
+    strcpy(s, sub_s);
+
+    while (!in_n(10, sub_s))
+    {
+        fgets(sub_s, sizeof(sub_s), stdin);
+    }
+}
+
+// class_schedule[index]がn限を指すようにする
+int get_index(float n)
+{
+    int index;
+    if (n < 3)
+    {
+        index = (int)ceil(n) - 1;
+    }
+    else
+    {
+        index = (int)n;
+    }
+
+    return index;
+}
+
+// commute_timetableを開く
+FILE *open_commute_timetable(char *s)
+{
+    char file_name[50];
+    snprintf(file_name, sizeof(file_name), "commute_%s_timetable.txt", s);
+
+    FILE *f_commute = fopen(file_name, "r");
+    if (f_commute == NULL)
+    {
+        printf("Could not open %s\n", file_name);
+        return NULL;
+    }
+    return f_commute;
+}
+
+// return_timetableを開く
+FILE *open_return_timetable(char *s)
+{
+    char file_name[50];
+    snprintf(file_name, sizeof(file_name), "return_%s_timetable.txt", s);
+
+    FILE *f_return = fopen(file_name, "r");
+    if (f_return == NULL)
+    {
+        printf("Could not open %s\n", file_name);
+        return NULL;
+    }
+    return f_return;
 }
