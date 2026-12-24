@@ -60,10 +60,11 @@ TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 void print_now_next_class_info(Day day);
-bool in_n(char *s);
+bool in_n(int n, char s[n]);
 float get_priod(void);
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
 int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
+int get_limit_time(int time);
 void print_converted_time(int minutes);
 
 int main(void)
@@ -381,7 +382,7 @@ int main(void)
             fgets(sub_s, sizeof(sub_s), stdin);
             strcpy(s, sub_s);
 
-            while (!in_n(sub_s))
+            while (!in_n(10, sub_s))
             {
                 fgets(sub_s, sizeof(sub_s), stdin);
             }
@@ -509,7 +510,7 @@ int main(void)
                     fgets(sub_s, sizeof(sub_s), stdin);
                     strcpy(s, sub_s);
 
-                    while (!in_n(sub_s))
+                    while (!in_n(3, sub_s))
                     {
                         fgets(sub_s, sizeof(sub_s), stdin);
                     }
@@ -566,12 +567,19 @@ int main(void)
         printf("\n");
 
         char s[10];
+        char sub_s[10];
         while (true)
         {
             printf("commute or return?\n");
-            scanf("%s", s);
+            fgets(sub_s, sizeof(sub_s), stdin);
+            strcpy(s, sub_s);
 
-            if (strcmp(s, "commute") == 0)
+            while (!in_n(10, sub_s))
+            {
+                fgets(sub_s, sizeof(sub_s), stdin);
+            }
+
+            if (strcmp(s, "commute\n") == 0)
             {
                 // ダイヤを取得する
                 FILE *f_commute = fopen("commute_holiday_timetable.txt", "r");
@@ -591,26 +599,32 @@ int main(void)
 
                 fclose(f_commute);
 
-                int hour;
-                int min;
-
                 while (true)
                 {
                     printf("\n");
                     printf("自分で決める->1\n");
                     printf("今すぐ->2\n");
 
-                    int n;
-                    scanf("%d", &n);
+                    char s[3];
+                    char sub_s[3];
+                    fgets(sub_s, sizeof(sub_s), stdin);
+                    strcpy(s, sub_s);
 
-                    if (n == 1)
+                    while (!in_n(3, sub_s))
+                    {
+                        fgets(sub_s, sizeof(sub_s), stdin);
+                    }
+
+                    if (strcmp(s, "1\n") == 0)
                     {
                         printf("\n");
                         printf("○○時□□分までにつく\n");
-                        printf("○○: ");
-                        scanf("%d", &hour);
-                        printf("□□: ");
-                        scanf("%d", &min);
+
+                        printf("○○:\n");
+                        int hour = get_limit_time(25);
+
+                        printf("□□:\n");
+                        int min = get_limit_time(59);
 
                         // 入力された時間を0時からの分にする
                         int time = hour * 60 + min;
@@ -659,7 +673,7 @@ int main(void)
                         break;
                     }
 
-                    if (n == 2)
+                    if (strcmp(s, "2\n") == 0)
                     {
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
                         int first_train_index = determin_first_train(now_minutes, commute_holiday_timetable, commute_counter);
@@ -677,7 +691,7 @@ int main(void)
                 break;
             }
 
-            else if (strcmp(s, "return") == 0)
+            else if (strcmp(s, "return\n") == 0)
             {
                 FILE *f_return = fopen("return_holiday_timetable.txt", "r");
                 if (f_return == NULL)
@@ -798,10 +812,9 @@ void print_now_next_class_info(Day day)
 }
 
 // 配列の中に'\n'があるか判定する
-bool in_n(char *s)
+bool in_n(int n, char s[n])
 {
-    int len = sizeof(s);
-    for (int i = 0; i < len; i++)
+    for (int i = 0; i < n; i++)
     {
         if (s[i] == '\n')
         {
@@ -821,7 +834,7 @@ float get_priod(void)
         fgets(s, sizeof(s), stdin);
         float n = atof(s);
 
-        while (!(in_n(s)))
+        while (!(in_n(4, s)))
         {
             fgets(s, sizeof(s), stdin);
         }
@@ -895,6 +908,35 @@ int determin_first_train(int start_time, TrainSchedule *timetable, int counter)
         }
     }
     return -1;
+}
+
+// 0~timeまでの整数を受け付ける
+int get_limit_time(int time)
+{
+    while (true)
+    {
+        char limit_s[4];
+        char limit_sub_s[4];
+        fgets(limit_sub_s, sizeof(limit_sub_s), stdin);
+        strcpy(limit_s, limit_sub_s);
+
+        while (!in_n(4, limit_sub_s))
+        {
+            fgets(limit_sub_s, sizeof(limit_sub_s), stdin);
+        }
+
+        int limit;
+        int count = 0;
+        if (in_n(4, limit_s))
+        {
+            count = sscanf(limit_s, "%2d\n", &limit);
+        }
+
+        if (count == 1 && 0 <= limit && limit <= time)
+        {
+            return limit;
+        }
+    }
 }
 
 // 0時からの分を24時間表記で出力する
