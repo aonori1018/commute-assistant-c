@@ -68,8 +68,7 @@ int get_limit_time(int time);
 void print_converted_time(int minutes);
 void get_commute_or_return(char s[10]);
 int get_index(float n);
-FILE *open_commute_timetable(char *s);
-FILE *open_return_timetable(char *s);
+FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
 void get_1_or_2(char s[3]);
 void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
@@ -288,7 +287,7 @@ int main(void)
                 }
 
                 // ダイヤを取得する
-                FILE *f_commute = open_commute_timetable("weekday");
+                FILE *f_commute = open_timetable("commute", "weekday");
                 if (f_commute == NULL)
                 {
                     return 1;
@@ -375,7 +374,7 @@ int main(void)
             if (strcmp(s, "commute\n") == 0)
             {
                 // ダイヤを取得する
-                FILE *f_commute = open_commute_timetable("weekday");
+                FILE *f_commute = open_timetable("commute", "weekday");
                 if (f_commute == NULL)
                 {
                     return 1;
@@ -452,7 +451,7 @@ int main(void)
             else if (strcmp(s, "return\n") == 0)
             {
                 // ダイヤを取得する
-                FILE *f_return = open_return_timetable("weekday");
+                FILE *f_return = open_timetable("return", "weekday");
                 if (f_return == NULL)
                 {
                     return 1;
@@ -522,7 +521,7 @@ int main(void)
             if (strcmp(s, "commute\n") == 0)
             {
                 // ダイヤを取得する
-                FILE *f_commute = open_commute_timetable("holiday");
+                FILE *f_commute = open_timetable("commute", "holiday");
                 if (f_commute == NULL)
                 {
                     return 1;
@@ -622,7 +621,7 @@ int main(void)
 
             else if (strcmp(s, "return\n") == 0)
             {
-                FILE *f_return = open_return_timetable("holiday");
+                FILE *f_return = open_timetable("return", "holiday");
                 if (f_return == NULL)
                 {
                     return 1;
@@ -906,35 +905,21 @@ int get_index(float n)
     return index;
 }
 
-// commute_timetableを開く
-FILE *open_commute_timetable(char *s)
+// timetableを開く
+FILE *open_timetable(char *s_1, char *s_2)
 {
     char file_name[50];
-    snprintf(file_name, sizeof(file_name), "commute_%s_timetable.txt", s);
+    snprintf(file_name, sizeof(file_name), "%s_%s_timetable.txt", s_1, s_2);
 
-    FILE *f_commute = fopen(file_name, "r");
-    if (f_commute == NULL)
+    FILE *f = fopen(file_name, "r");
+    if (f == NULL)
     {
         printf("Could not open %s\n", file_name);
         return NULL;
     }
-    return f_commute;
+    return f;
 }
 
-// return_timetableを開く
-FILE *open_return_timetable(char *s)
-{
-    char file_name[50];
-    snprintf(file_name, sizeof(file_name), "return_%s_timetable.txt", s);
-
-    FILE *f_return = fopen(file_name, "r");
-    if (f_return == NULL)
-    {
-        printf("Could not open %s\n", file_name);
-        return NULL;
-    }
-    return f_return;
-}
 
 // ダイヤを得て本数を返す
 int install_timetable(TrainSchedule *timetable, FILE *f)
