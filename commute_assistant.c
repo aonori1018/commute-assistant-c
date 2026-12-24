@@ -70,6 +70,9 @@ void get_commute_or_return(char s[10]);
 int get_index(float n);
 FILE *open_commute_timetable(char *s);
 FILE *open_return_timetable(char *s);
+int install_timetable(TrainSchedule *timetable, FILE *f);
+void get_1_or_2(char s[3]);
+void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
 
 int main(void)
 {
@@ -285,19 +288,13 @@ int main(void)
                 }
 
                 // ダイヤを取得する
-                FILE *f_commute = open_commute_timetable("weekday"); 
+                FILE *f_commute = open_commute_timetable("weekday");
                 if (f_commute == NULL)
                 {
                     return 1;
                 }
 
-                char line_commute[20];
-                int counter_commute = 0;
-                while (fgets(line_commute, sizeof(line_commute), f_commute) != NULL)
-                {
-                    commute_weekday_timetable[counter_commute] = convert(line_commute);
-                    counter_commute++;
-                }
+                int commute_counter = install_timetable(commute_weekday_timetable, f_commute);
 
                 fclose(f_commute);
 
@@ -313,7 +310,7 @@ int main(void)
                 int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
 
                 // 間に合う最後の電車を確定させる
-                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, counter_commute);
+                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, commute_counter);
                 if (index_last_train == -1)
                 {
                     printf("No train exsist\n");
@@ -384,13 +381,7 @@ int main(void)
                     return 1;
                 }
 
-                char line_commute[20];
-                int counter_commute = 0;
-                while (fgets(line_commute, sizeof(line_commute), f_commute) != NULL)
-                {
-                    commute_weekday_timetable[counter_commute] = convert(line_commute);
-                    counter_commute++;
-                }
+                int commute_counter = install_timetable(commute_weekday_timetable, f_commute);
 
                 fclose(f_commute);
 
@@ -408,7 +399,7 @@ int main(void)
                 int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
 
                 // 間に合う最後の電車を確定させる
-                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, counter_commute);
+                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, commute_counter);
                 if (index_last_train == -1)
                 {
                     printf("No train exsist\n");
@@ -467,60 +458,32 @@ int main(void)
                     return 1;
                 }
 
-                char line_return[20];
-                int counter_return = 0;
-                while (fgets(line_return, sizeof(line_return), f_return) != NULL)
-                {
-                    return_weekday_timetable[counter_return] = convert(line_return);
-                    counter_return++;
-                }
+                int return_counter = install_timetable(return_weekday_timetable, f_return);
 
                 fclose(f_return);
 
                 while (true)
                 {
-                    char s[3];
-                    char sub_s[3];
                     printf("今すぐ -> 1\n");
                     printf("授業後 -> 2\n");
-                    fgets(sub_s, sizeof(sub_s), stdin);
-                    strcpy(s, sub_s);
 
-                    while (!in_n(3, sub_s))
-                    {
-                        fgets(sub_s, sizeof(sub_s), stdin);
-                    }
+                    char s[3];
+                    get_1_or_2(s);
 
                     printf("\n");
 
                     if (strcmp(s, "1\n") == 0)
                     {
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
-                        int first_train_index = determin_first_train(now_minutes, return_weekday_timetable, counter_return);
+                        int first_train_index = determin_first_train(now_minutes, return_weekday_timetable, return_counter);
                         if (first_train_index == -1)
                         {
                             printf("No train exsist\n");
                             return 1;
                         }
 
-                        if (first_train_index == counter_return - 1)
-                        {
-                            printf("%d本目 %02d:%02d->%02d:%02d\n", 1, week[day_kind].return_timetable[first_train_index].depart_time / 60, week[day_kind].return_timetable[first_train_index].depart_time % 60, week[day_kind].return_timetable[first_train_index].arrival_time / 60, week[day_kind].return_timetable[first_train_index].arrival_time % 60);
-                        }
-                        else if (first_train_index == counter_return - 2)
-                        {
-                            for (int i = 0; i < 2; i++)
-                            {
-                                printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
-                            }
-                        }
-                        else
-                        {
-                            for (int i = 0; i < 3; i++)
-                            {
-                                printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
-                            }
-                        }
+                        print_123trains(return_weekday_timetable, first_train_index, return_counter);
+
                         break;
                     }
                     else if (strcmp(s, "2\n") == 0)
@@ -532,11 +495,9 @@ int main(void)
                         // class_schedule[index]が指定された限を指すようにindexを設定する
                         int index = get_index(priode);
 
-                        int first_train_index = determin_first_train(week[day_kind].class_schedule[index].priode.end_time, return_weekday_timetable, counter_return);
-                        for (int i = 0; i < 3; i++)
-                        {
-                            printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
-                        }
+                        int first_train_index = determin_first_train(week[day_kind].class_schedule[index].priode.end_time, return_weekday_timetable, return_counter);
+
+                        print_123trains(return_weekday_timetable, first_train_index, return_counter);
 
                         break;
                     }
@@ -567,13 +528,7 @@ int main(void)
                     return 1;
                 }
 
-                char line_commute[20];
-                int commute_counter = 0;
-                while (fgets(line_commute, sizeof(line_commute), f_commute) != NULL)
-                {
-                    commute_holiday_timetable[commute_counter] = convert(line_commute);
-                    commute_counter++;
-                }
+                int commute_counter = install_timetable(commute_holiday_timetable, f_commute);
 
                 fclose(f_commute);
 
@@ -584,14 +539,7 @@ int main(void)
                     printf("今すぐ->2\n");
 
                     char s[3];
-                    char sub_s[3];
-                    fgets(sub_s, sizeof(sub_s), stdin);
-                    strcpy(s, sub_s);
-
-                    while (!in_n(3, sub_s))
-                    {
-                        fgets(sub_s, sizeof(sub_s), stdin);
-                    }
+                    get_1_or_2(s);
 
                     if (strcmp(s, "1\n") == 0)
                     {
@@ -663,24 +611,7 @@ int main(void)
 
                         printf("\n");
 
-                        if (first_train_index == commute_counter - 1)
-                        {
-                            printf("%d本目 %02d:%02d->%02d:%02d\n", 1, week[day_kind].commute_timetable[first_train_index].depart_time / 60, week[day_kind].commute_timetable[first_train_index].depart_time % 60, week[day_kind].commute_timetable[first_train_index].arrival_time / 60, week[day_kind].commute_timetable[first_train_index].arrival_time % 60);
-                        }
-                        else if (first_train_index == commute_counter - 2)
-                        {
-                            for (int i = 0; i < 2; i++)
-                            {
-                                printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].commute_timetable[first_train_index + i].depart_time / 60, week[day_kind].commute_timetable[first_train_index + i].depart_time % 60, week[day_kind].commute_timetable[first_train_index + i].arrival_time / 60, week[day_kind].commute_timetable[first_train_index + i].arrival_time % 60);
-                            }
-                        }
-                        else
-                        {
-                            for (int i = 0; i < 3; i++)
-                            {
-                                printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].commute_timetable[first_train_index + i].depart_time / 60, week[day_kind].commute_timetable[first_train_index + i].depart_time % 60, week[day_kind].commute_timetable[first_train_index + i].arrival_time / 60, week[day_kind].commute_timetable[first_train_index + i].arrival_time % 60);
-                            }
-                        }
+                        print_123trains(commute_holiday_timetable, first_train_index, commute_counter);
 
                         break;
                     }
@@ -697,13 +628,7 @@ int main(void)
                     return 1;
                 }
 
-                char line_return[20];
-                int counter_return = 0;
-                while (fgets(line_return, sizeof(line_return), f_return) != NULL)
-                {
-                    return_holiday_timetable[counter_return] = convert(line_return);
-                    counter_return++;
-                }
+                int counter_return = install_timetable(return_holiday_timetable, f_return);
 
                 fclose(f_return);
 
@@ -717,24 +642,7 @@ int main(void)
 
                 printf("\n");
 
-                if (first_train_index == counter_return - 1)
-                {
-                    printf("%d本目 %02d:%02d->%02d:%02d\n", 1, week[day_kind].return_timetable[first_train_index].depart_time / 60, week[day_kind].return_timetable[first_train_index].depart_time % 60, week[day_kind].return_timetable[first_train_index].arrival_time / 60, week[day_kind].return_timetable[first_train_index].arrival_time % 60);
-                }
-                else if (first_train_index == counter_return - 2)
-                {
-                    for (int i = 0; i < 2; i++)
-                    {
-                        printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
-                    }
-                }
-                else
-                {
-                    for (int i = 0; i < 3; i++)
-                    {
-                        printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, week[day_kind].return_timetable[first_train_index + i].depart_time / 60, week[day_kind].return_timetable[first_train_index + i].depart_time % 60, week[day_kind].return_timetable[first_train_index + i].arrival_time / 60, week[day_kind].return_timetable[first_train_index + i].arrival_time % 60);
-                    }
-                }
+                print_123trains(return_holiday_timetable, first_train_index, counter_return);
 
                 break;
             }
@@ -1026,4 +934,55 @@ FILE *open_return_timetable(char *s)
         return NULL;
     }
     return f_return;
+}
+
+// ダイヤを得て本数を返す
+int install_timetable(TrainSchedule *timetable, FILE *f)
+{
+    char line[20];
+    int counter = 0;
+
+    while (fgets(line, sizeof(line), f) != NULL)
+    {
+        timetable[counter] = convert(line);
+        counter++;
+    }
+
+    return counter;
+}
+
+// 1または2を得る
+void get_1_or_2(char s[3])
+{
+    char sub_s[3];
+    fgets(sub_s, sizeof(sub_s), stdin);
+    strcpy(s, sub_s);
+
+    while (!in_n(3, sub_s))
+    {
+        fgets(sub_s, sizeof(sub_s), stdin);
+    }
+}
+
+// 電車を3本まで表示
+void print_123trains(TrainSchedule *timetable, int first_train_index, int counter)
+{
+    if (first_train_index == counter - 1)
+    {
+        printf("%d本目 %02d:%02d->%02d:%02d\n", 1, timetable[first_train_index].depart_time / 60, timetable[first_train_index].depart_time % 60, timetable[first_train_index].arrival_time / 60, timetable[first_train_index].arrival_time % 60);
+    }
+    else if (first_train_index == counter - 2)
+    {
+        for (int i = 0; i < 2; i++)
+        {
+            printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, timetable[first_train_index + i].depart_time / 60, timetable[first_train_index + i].depart_time % 60, timetable[first_train_index + i].arrival_time / 60, timetable[first_train_index + i].arrival_time % 60);
+        }
+    }
+    else
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, timetable[first_train_index + i].depart_time / 60, timetable[first_train_index + i].depart_time % 60, timetable[first_train_index + i].arrival_time / 60, timetable[first_train_index + i].arrival_time % 60);
+        }
+    }
 }
