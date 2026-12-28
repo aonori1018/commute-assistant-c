@@ -355,6 +355,10 @@ int main(void)
                     if (strcmp(s, "1\n") == 0)
                     {
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
+                        if (now_minutes < 120)
+                        {
+                            now_minutes += 24 * 60;
+                        }
                         int first_train_index = determin_first_train(now_minutes, return_weekday_timetable, return_counter);
                         if (first_train_index == -1)
                         {
@@ -459,6 +463,10 @@ int main(void)
 
                         // 入力された時間を0時からの分にする
                         int time = hour * 60 + min;
+                        if (time < 120)
+                        {
+                            time += 24 * 60;
+                        }
 
                         // 間に合う電車や家を出る時間を表示する
                         int limit_arrival_time = time - TIME_BRTWEEN_STATION_UNIVERSITY;
@@ -479,6 +487,10 @@ int main(void)
                     if (strcmp(s, "2\n") == 0)
                     {
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
+                        if (now_minutes < 120)
+                        {
+                            now_minutes += 24 * 60;
+                        }
                         int first_train_index = determin_first_train(now_minutes, commute_holiday_timetable, commute_counter);
                         if (first_train_index == -1)
                         {
@@ -510,6 +522,10 @@ int main(void)
                 fclose(f_return);
 
                 int now_minutes = p->tm_hour * 60 + p->tm_min;
+                if (now_minutes < 120)
+                {
+                    now_minutes += 24 * 60;
+                }
                 int first_train_index = determin_first_train(now_minutes, return_holiday_timetable, counter_return);
                 if (first_train_index == -1)
                 {
