@@ -5,41 +5,14 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include "assistant.h"
 #include "input.h"
-
+#include "class_schedule.h"
 
 #define TIME_PREPARE 90
 #define TIME_BETWEEN_HOME_STATION_SUNNY 15
 #define TIME_BETWEEN_HOME_STATION_RAINY 35
 #define TIME_BETWEEN_STATION_UNIVERSITY 13
-
-typedef struct
-{
-    int depart_time;
-    int arrival_time;
-} TrainSchedule;
-
-typedef struct
-{
-    char *number;
-    int start_time;
-    int end_time;
-} Period;
-
-typedef struct
-{
-    Period period;
-    char *class_name;
-    char *place;
-} Class;
-
-typedef struct
-{
-    char *day_name;
-    Class *class_schedule;
-    TrainSchedule *commute_timetable;
-    TrainSchedule *return_timetable;
-} Day;
 
 // 各限の情報 {名前, 始まり, 終わり} 時刻は0時からの分
 Period first_period = {"一限", 530, 620}; // 一限 8:50 -> 10:20
@@ -64,12 +37,9 @@ TrainSchedule commute_holiday_timetable[500];
 TrainSchedule return_weekday_timetable[500];
 TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
-void print_class_schedule(Class class_schedule[6]);
-void print_now_next_class_info(Day day);
 int determine_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
 int determine_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 void print_converted_time(int minutes);
-int get_index(float n);
 FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
 void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
@@ -488,71 +458,6 @@ TrainSchedule convert(char *p)
     return TS;
 }
 
-// 時間割を表示する
-void print_class_schedule(Class class_schedule[6])
-{
-    int time = 1;
-    for (int i = 0; i < 6; i++)
-    {
-        // 昼休みを除く
-        if (i == 2)
-        {
-            printf("昼休み: %s\n", class_schedule[i].class_name);
-        }
-        else
-        {
-            printf("%d限: %s\n", time, class_schedule[i].class_name);
-            time++;
-        }
-    }
-}
-
-// 今と次の授業の情報を出す
-void print_now_next_class_info(Day day)
-{
-    time_t now = time(NULL);
-    struct tm *p = localtime(&now);
-
-    int now_min = p->tm_hour * 60 + p->tm_min;
-
-    for (int i = 0; i < 6; i++)
-    {
-        if (day.class_schedule[i].period.start_time <= now_min && now_min <= day.class_schedule[i].period.end_time)
-        {
-            if (i <= 4)
-            {
-                printf("今: %s %s %s ~%02d:%02d\n", day.class_schedule[i].period.number, day.class_schedule[i].class_name, day.class_schedule[i].place, day.class_schedule[i].period.end_time / 60, day.class_schedule[i].period.end_time % 60);
-                printf("次: %s %s %s %02d:%02d~\n", day.class_schedule[i + 1].period.number, day.class_schedule[i + 1].class_name, day.class_schedule[i + 1].place, day.class_schedule[i + 1].period.start_time / 60, day.class_schedule[i + 1].period.start_time % 60);
-            }
-
-            else
-            {
-                printf("今: %s %s %s ~%02d:%02d\n", day.class_schedule[i].period.number, day.class_schedule[i].class_name, day.class_schedule[i].place, day.class_schedule[i].period.end_time / 60, day.class_schedule[i].period.end_time % 60);
-                printf("次: 放課後\n");
-            }
-        }
-    }
-
-    for (int i = 0; i < 5; i++)
-    {
-        if (day.class_schedule[i].period.end_time < now_min && now_min < day.class_schedule[i + 1].period.start_time)
-        {
-            printf("今: %s終わり~%sの休み時間\n", day.class_schedule[i].period.number, day.class_schedule[i + 1].period.number);
-            printf("次: %s %s %s %02d:%02d~\n", day.class_schedule[i + 1].period.number, day.class_schedule[i + 1].class_name, day.class_schedule[i + 1].place, day.class_schedule[i + 1].period.start_time / 60, day.class_schedule[i + 1].period.start_time % 60);
-        }
-    }
-
-    if (now_min < day.class_schedule[0].period.start_time)
-    {
-        printf("今: 授業前\n");
-        printf("次: %s %s %s %02d:%02d~\n", day.class_schedule[0].period.number, day.class_schedule[0].class_name, day.class_schedule[0].place, day.class_schedule[0].period.start_time / 60, day.class_schedule[0].period.start_time % 60);
-    }
-    else if (now_min > day.class_schedule[5].period.end_time)
-    {
-        printf("今: 放課後\n");
-    }
-}
-
 // リミットに間に合う最後の電車のindex
 int determine_last_train(int limit_time, TrainSchedule *timetable, int commute_counter)
 {
@@ -627,22 +532,6 @@ int determine_first_train(int start_time, TrainSchedule *timetable, int counter)
 void print_converted_time(int minutes)
 {
     printf("%02d:%02d\n", minutes / 60, minutes % 60);
-}
-
-// class_schedule[index]がn限を指すようにする
-int get_index(float n)
-{
-    int index;
-    if (n < 3)
-    {
-        index = (int)ceil(n) - 1;
-    }
-    else
-    {
-        index = (int)n;
-    }
-
-    return index;
 }
 
 // timetableを開く
