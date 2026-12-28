@@ -70,7 +70,7 @@ int get_commute_or_return(char s[10]);
 int get_index(float n);
 FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
-void get_1_or_2(char s[3]);
+int get_1_or_2(char s[3]);
 void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
 void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *class_schedule, int index, int day_kind);
 int from_prepare_to_print(int day_kind, Day *week);
@@ -359,7 +359,11 @@ int main(void)
                     printf("授業後 -> 2\n");
 
                     char s[3];
-                    get_1_or_2(s);
+                    int judge = get_1_or_2(s);
+                    if (judge == 1)
+                    {
+                        return 1;
+                    }
 
                     printf("\n");
 
@@ -434,7 +438,11 @@ int main(void)
                     printf("今すぐ->2\n");
 
                     char s[3];
-                    get_1_or_2(s);
+                    int judge = get_1_or_2(s);
+                    if (judge == 1)
+                    {
+                        return 1;
+                    }
 
                     if (strcmp(s, "1\n") == 0)
                     {
@@ -813,16 +821,25 @@ int install_timetable(TrainSchedule *timetable, FILE *f)
 }
 
 // 1または2を得る
-void get_1_or_2(char s[3])
+int get_1_or_2(char s[3])
 {
     char sub_s[3];
-    fgets(sub_s, sizeof(sub_s), stdin);
+    if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
+    {
+        printf("Nothing from stdin\n");
+        return 1;
+    }
     strcpy(s, sub_s);
 
     while (!in_n(3, sub_s))
     {
-        fgets(sub_s, sizeof(sub_s), stdin);
+        if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
+        {
+            return 1;
+        }
     }
+
+    return 0;
 }
 
 // 電車を3本まで表示
