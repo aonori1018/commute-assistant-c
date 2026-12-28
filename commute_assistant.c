@@ -60,7 +60,7 @@ TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 void print_now_next_class_info(Day day);
 bool in_n(int n, char s[n]);
-float get_priod(void);
+float get_priod(char *q);
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
 int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 int get_limit_time(int time);
@@ -372,7 +372,7 @@ int main(void)
                     }
                     else if (strcmp(s, "2\n") == 0)
                     {
-                        float priode = get_priod();
+                        float priode = get_priod("何限の後に帰る");
                         if (priode == -1)
                         {
                             return 1;
@@ -650,12 +650,12 @@ bool in_n(int n, char s[n])
 }
 
 // 何限かを得る
-float get_priod(void)
+float get_priod(char *q)
 {
     char s[4];
     while (true)
     {
-        printf("何限から: ");
+        printf("%s: ", q);
         if (fgets(s, sizeof(s), stdin) == NULL)
         {
             printf("Nothing from stdin\n");
@@ -974,7 +974,7 @@ int from_prepare_to_print(int day_kind, Day *week)
 
     fclose(f_commute);
 
-    float n = get_priod();
+    float n = get_priod("何限から");
     if (n == -1)
     {
         return 1;
