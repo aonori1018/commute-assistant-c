@@ -72,6 +72,8 @@ FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
 void get_1_or_2(char s[3]);
 void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
+void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *class_schedule, int index, int day_kind);
+int from_prepare_to_print(int day_kind, Day *week);
 
 int main(void)
 {
@@ -286,67 +288,7 @@ int main(void)
                     break;
                 }
 
-                // ダイヤを取得する
-                FILE *f_commute = open_timetable("commute", "weekday");
-                if (f_commute == NULL)
-                {
-                    return 1;
-                }
-
-                int commute_counter = install_timetable(commute_weekday_timetable, f_commute);
-
-                fclose(f_commute);
-
-                float n = get_priod();
-
-                // class_schedule[index]がn限を指すようにindexを設定する
-                int index = get_index(n);
-
-                // n限の開始時間
-                int limit_time = week[day_kind + 1].class_schedule[index].priode.start_time;
-
-                // 駅に到着するリミット
-                int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
-
-                // 間に合う最後の電車を確定させる
-                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, commute_counter);
-                if (index_last_train == -1)
-                {
-                    printf("No train exsist\n");
-                    return 1;
-                }
-
-                // 家を出る時間
-                int leave_time_sunny = week[day_kind + 1].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_SUNNY;
-                int leave_time_rainy = week[day_kind + 1].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_RAINY;
-
-                // 起床時刻
-                int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-                int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
-
-                printf("晴れの日\n");
-                printf("起床時刻: ");
-                print_converted_time(getup_time_sunny);
-                printf("家出る時間: ");
-                print_converted_time(leave_time_sunny);
-                printf("電車の出発時刻 ");
-                print_converted_time(week[day_kind + 1].commute_timetable[index_last_train].depart_time);
-                printf("電車の到着時刻 ");
-                print_converted_time(week[day_kind + 1].commute_timetable[index_last_train].arrival_time);
-                printf("授業開始時間 %02d:%02d\n", week[day_kind + 1].class_schedule[index].priode.start_time / 60, week[day_kind + 1].class_schedule[index].priode.start_time % 60);
-
-                printf("\n");
-
-                printf("雨の日\n");
-                printf("起床時刻: ");
-                print_converted_time(getup_time_rainy);
-                printf("家出る時間: ");
-                print_converted_time(leave_time_rainy);
-                printf("電車の出発時刻 ");
-                print_converted_time(week[day_kind + 1].commute_timetable[index_last_train].depart_time);
-                printf("電車の到着時刻 ");
-                print_converted_time(week[day_kind + 1].commute_timetable[index_last_train].arrival_time);
-                printf("授業開始時間 %02d:%02d\n", week[day_kind + 1].class_schedule[index].priode.start_time / 60, week[day_kind + 1].class_schedule[index].priode.start_time % 60);
+                from_prepare_to_print(day_kind + 1, week);
 
                 return 0;
             }
@@ -373,70 +315,8 @@ int main(void)
 
             if (strcmp(s, "commute\n") == 0)
             {
-                // ダイヤを取得する
-                FILE *f_commute = open_timetable("commute", "weekday");
-                if (f_commute == NULL)
-                {
-                    return 1;
-                }
-
-                int commute_counter = install_timetable(commute_weekday_timetable, f_commute);
-
-                fclose(f_commute);
-
-                float n = get_priod();
-
-                printf("\n");
-
-                // class_schedule[index]がn限を指すようにindexを設定する
-                int index = get_index(n);
-
-                // n限の開始時間
-                int limit_time = week[day_kind].class_schedule[index].priode.start_time;
-
-                // 駅に到着するリミット
-                int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
-
-                // 間に合う最後の電車を確定させる
-                int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, commute_counter);
-                if (index_last_train == -1)
-                {
-                    printf("No train exsist\n");
-                    return 1;
-                }
-
-                // 家を出る時間
-                int leave_time_sunny = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_SUNNY;
-                int leave_time_rainy = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_RAINY;
-
-                // 起床時刻
-                int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-                int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
-
-                printf("晴れの日\n");
-                printf("起床時刻: ");
-                print_converted_time(getup_time_sunny);
-                printf("家出る時間: ");
-                print_converted_time(leave_time_sunny);
-                printf("電車の出発時刻 ");
-                print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
-                printf("電車の到着時刻 ");
-                print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
-                printf("授業開始時間 %02d:%02d\n", week[day_kind].class_schedule[index].priode.start_time / 60, week[day_kind].class_schedule[index].priode.start_time % 60);
-
-                printf("\n");
-
-                printf("雨の日\n");
-                printf("起床時刻: ");
-                print_converted_time(getup_time_rainy);
-                printf("家出る時間: ");
-                print_converted_time(leave_time_rainy);
-                printf("電車の出発時刻 ");
-                print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
-                printf("電車の到着時刻 ");
-                print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
-                printf("授業開始時間 %02d:%02d\n", week[day_kind].class_schedule[index].priode.start_time / 60, week[day_kind].class_schedule[index].priode.start_time % 60);
-
+                from_prepare_to_print(day_kind, week);
+                
                 sleep(30);
                 while (true)
                 {
@@ -564,36 +444,8 @@ int main(void)
                             return 1;
                         }
 
-                        // 家を出る時間
-                        int leave_time_sunny = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_SUNNY;
-                        int leave_time_rainy = week[day_kind].commute_timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_RAINY;
-
-                        // 起床時刻
-                        int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
-                        int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
-
-                        printf("\n");
-                        printf("晴れの日\n");
-                        printf("起床時刻: ");
-                        print_converted_time(getup_time_sunny);
-                        printf("家出る時間: ");
-                        print_converted_time(leave_time_sunny);
-                        printf("電車の出発時刻 ");
-                        print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
-                        printf("電車の到着時刻 ");
-                        print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
-
-                        printf("\n");
-
-                        printf("雨の日\n");
-                        printf("起床時刻: ");
-                        print_converted_time(getup_time_rainy);
-                        printf("家出る時間: ");
-                        print_converted_time(leave_time_rainy);
-                        printf("電車の出発時刻 ");
-                        print_converted_time(week[day_kind].commute_timetable[index_last_train].depart_time);
-                        printf("電車の到着時刻 ");
-                        print_converted_time(week[day_kind].commute_timetable[index_last_train].arrival_time);
+                        int index = 0;
+                        print_leave_time(week[day_kind].commute_timetable, index_last_train, week[day_kind].class_schedule, index, day_kind);
 
                         break;
                     }
@@ -920,7 +772,6 @@ FILE *open_timetable(char *s_1, char *s_2)
     return f;
 }
 
-
 // ダイヤを得て本数を返す
 int install_timetable(TrainSchedule *timetable, FILE *f)
 {
@@ -970,4 +821,82 @@ void print_123trains(TrainSchedule *timetable, int first_train_index, int counte
             printf("%d本目 %02d:%02d->%02d:%02d\n", i + 1, timetable[first_train_index + i].depart_time / 60, timetable[first_train_index + i].depart_time % 60, timetable[first_train_index + i].arrival_time / 60, timetable[first_train_index + i].arrival_time % 60);
         }
     }
+}
+
+void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *class_schedule, int index, int day_kind)
+{
+    // 家を出る時間
+    int leave_time_sunny = timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_SUNNY;
+    int leave_time_rainy = timetable[index_last_train].depart_time - TIME_BETWEEN_HOME_STATION_RAINY;
+
+    // 起床時刻
+    int getup_time_sunny = leave_time_sunny - TIME_PREPARE;
+    int getup_time_rainy = leave_time_rainy - TIME_PREPARE;
+
+    printf("晴れの日\n");
+    printf("起床時刻: ");
+    print_converted_time(getup_time_sunny);
+    printf("家出る時間: ");
+    print_converted_time(leave_time_sunny);
+    printf("電車の出発時刻 ");
+    print_converted_time(timetable[index_last_train].depart_time);
+    printf("電車の到着時刻 ");
+    print_converted_time(timetable[index_last_train].arrival_time);
+    if (1 <= day_kind && day_kind <= 5)
+    {
+        printf("授業開始時間 %02d:%02d\n", class_schedule[index].priode.start_time / 60, class_schedule[index].priode.start_time % 60);
+    }
+
+    printf("\n");
+
+    printf("雨の日\n");
+    printf("起床時刻: ");
+    print_converted_time(getup_time_rainy);
+    printf("家出る時間: ");
+    print_converted_time(leave_time_rainy);
+    printf("電車の出発時刻 ");
+    print_converted_time(timetable[index_last_train].depart_time);
+    printf("電車の到着時刻 ");
+    print_converted_time(timetable[index_last_train].arrival_time);
+    if (1 <= day_kind && day_kind <= 5)
+    {
+        printf("授業開始時間 %02d:%02d\n", class_schedule[index].priode.start_time / 60, class_schedule[index].priode.start_time % 60);
+    }
+}
+
+int from_prepare_to_print(int day_kind, Day *week)
+{
+    // ダイヤを取得する
+    FILE *f_commute = open_timetable("commute", "weekday");
+    if (f_commute == NULL)
+    {
+        return 1;
+    }
+
+    int commute_counter = install_timetable(commute_weekday_timetable, f_commute);
+
+    fclose(f_commute);
+
+    float n = get_priod();
+
+    // class_schedule[index]がn限を指すようにindexを設定する
+    int index = get_index(n);
+
+    // n限の開始時間
+    int limit_time = week[day_kind].class_schedule[index].priode.start_time;
+
+    // 駅に到着するリミット
+    int limit_arrival_time = limit_time - TIME_BRTWEEN_STATION_UNIVERSITY;
+
+    // 間に合う最後の電車を確定させる
+    int index_last_train = determin_last_train(limit_arrival_time, commute_weekday_timetable, commute_counter);
+    if (index_last_train == -1)
+    {
+        printf("No train exsist\n");
+        return 1;
+    }
+
+    print_leave_time(week[day_kind].commute_timetable, index_last_train, week[day_kind].class_schedule, index, day_kind);
+    
+    return 0;
 }
