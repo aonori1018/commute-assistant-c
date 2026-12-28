@@ -380,6 +380,11 @@ int main(void)
                         int index = get_index(priode);
 
                         int first_train_index = determin_first_train(week[day_kind].class_schedule[index].priode.end_time, return_weekday_timetable, return_counter);
+                        if (first_train_index == -1)
+                        {
+                            printf("No train exsist\n");
+                            return 1;
+                        }
 
                         print_123trains(return_weekday_timetable, first_train_index, return_counter);
 
@@ -527,7 +532,14 @@ TrainSchedule convert(char *p)
 {
     TrainSchedule TS;
     int a, b, c, d;
-    sscanf(p, "%d:%d -> %d:%d", &a, &b, &c, &d);
+    int count = sscanf(p, "%d:%d -> %d:%d", &a, &b, &c, &d);
+    if (count != 4)
+    {
+        TS.depart_time = 0;
+        TS.arrival_time = 0;
+
+        return TS;
+    }
 
     if (a == 0 || a == 1)
     {
@@ -663,6 +675,10 @@ float get_priod(void)
 // リミットに間に合う最後の電車のindex
 int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_counter)
 {
+    if (commute_counter == 0)
+    {
+        return -1;
+    }
     if (limit_time >= timetable[commute_counter - 1].arrival_time)
     {
         return commute_counter - 1;
@@ -824,7 +840,12 @@ int install_timetable(TrainSchedule *timetable, FILE *f)
 
     while (fgets(line, sizeof(line), f) != NULL)
     {
-        timetable[counter] = convert(line);
+        TrainSchedule TS = convert(line);
+        if (TS.depart_time == 0 && TS.arrival_time == 0)
+        {
+            continue;
+        }
+        timetable[counter] = TS;
         counter++;
     }
 
