@@ -5,6 +5,13 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include "input.h"
+
+
+#define TIME_PREPARE 90
+#define TIME_BETWEEN_HOME_STATION_SUNNY 15
+#define TIME_BETWEEN_HOME_STATION_RAINY 35
+#define TIME_BETWEEN_STATION_UNIVERSITY 13
 
 typedef struct
 {
@@ -34,23 +41,23 @@ typedef struct
     TrainSchedule *return_timetable;
 } Day;
 
-// 各限の情報
-Period first_period;
-Period first_earlyhalf_period;
-Period first_latehalf_period;
-Period second_period;
-Period second_earlyhalf_period;
-Period second_latehalf_period;
-Period lunch_period;
-Period third_period;
-Period third_earlyhalf_period;
-Period third_latehalf_period;
-Period fourth_period;
-Period fourth_earlyhalf_period;
-Period fourth_latehalf_period;
-Period fifth_period;
-Period fifth_earlyhalf_period;
-Period fifth_latehalf_period;
+// 各限の情報 {名前, 始まり, 終わり} 時刻は0時からの分
+Period first_period = {"一限", 530, 620}; // 一限 8:50 -> 10:20
+Period first_earlyhalf_period = {"一限", 530, 570}; // 一限前半 8:50 -> 9:30
+Period first_latehalf_period = {"一限", 580, 620}; // 一限後半 9:40 -> 10:20
+Period second_period = {"二限", 630, 720}; // 二限 10:30 -> 12:00
+Period second_earlyhalf_period = {"二限", 630, 670}; // 二限前半 10:30 -> 11:10
+Period second_latehalf_period = {"二限", 680, 720}; // 二限後半 11:20 -> 12:00
+Period lunch_period = {"昼休み", 730, 770}; // 昼 12:10 -> 12:50
+Period third_period = {"三限", 780, 870}; // 三限 13:00 -> 14:30
+Period third_earlyhalf_period = {"三限", 780, 820}; // 三限前半 13:00 -> 13:40
+Period third_latehalf_period = {"三限", 830, 870}; // 三限後半 13:50 -> 14:30
+Period fourth_period = {"四限", 880, 970}; // 四限 14:40 -> 16:10
+Period fourth_earlyhalf_period = {"四限", 880, 920}; // 四限前半 14:40 -> 15:20
+Period fourth_latehalf_period = {"四限", 930, 970}; // 四限後半 15:30 -> 16:10
+Period fifth_period = {"五限", 980, 1070}; // 五限 16:20 -> 17:50
+Period fifth_earlyhalf_period = {"五限", 980, 1020}; // 五限前半 16:20 -> 17:00
+Period fifth_latehalf_period = {"五限", 1030, 1070}; // 五限後半 17:10 -> 17:50
 
 TrainSchedule commute_weekday_timetable[500];
 TrainSchedule commute_holiday_timetable[500];
@@ -59,17 +66,12 @@ TrainSchedule return_holiday_timetable[500];
 TrainSchedule convert(char *p);
 void print_class_schedule(Class class_schedule[6]);
 void print_now_next_class_info(Day day);
-bool in_n(int n, char s[n]);
-float get_period(char *q);
 int determine_last_train(int limit_time, TrainSchedule *timetable, int commute_counter);
 int determine_first_train(int start_time, TrainSchedule *timetable, int return_counter);
-int get_limit_time(int time);
 void print_converted_time(int minutes);
-int get_commute_or_return(char s[10]);
 int get_index(float n);
 FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
-int get_one_char(char s[3]);
 void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
 void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *class_schedule, int index, int day_kind);
 int from_prepare_to_print(int day_kind, Day *week);
@@ -78,91 +80,6 @@ int main(void)
 {
     time_t now = time(NULL);
     struct tm *p = localtime(&now);
-
-#define TIME_PREPARE 90
-#define TIME_BETWEEN_HOME_STATION_SUNNY 15
-#define TIME_BETWEEN_HOME_STATION_RAINY 35
-#define TIME_BETWEEN_STATION_UNIVERSITY 13
-
-    // 一限 8:50 -> 10:20
-    first_period.number = "一限";
-    first_period.start_time = 530;
-    first_period.end_time = 620;
-
-    // 一限前半 8:50 -> 9:30
-    first_earlyhalf_period.number = "一限";
-    first_earlyhalf_period.start_time = 530;
-    first_earlyhalf_period.end_time = 570;
-
-    // 一限後半 9:40 -> 10:20
-    first_latehalf_period.number = "一限";
-    first_latehalf_period.start_time = 580;
-    first_latehalf_period.end_time = 620;
-
-    // 二限 10:30 -> 12:00
-    second_period.number = "二限";
-    second_period.start_time = 630;
-    second_period.end_time = 720;
-
-    // 二限前半 10:30 -> 11:10
-    second_earlyhalf_period.number = "二限";
-    second_earlyhalf_period.start_time = 630;
-    second_earlyhalf_period.end_time = 670;
-
-    // 二限後半 11:20 -> 12:00
-    second_latehalf_period.number = "二限";
-    second_latehalf_period.start_time = 680;
-    second_latehalf_period.end_time = 720;
-
-    // 昼 12:10 -> 12:50
-    lunch_period.number = "昼休み";
-    lunch_period.start_time = 730;
-    lunch_period.end_time = 770;
-
-    // 三限 13:00 -> 14:30
-    third_period.number = "三限";
-    third_period.start_time = 780;
-    third_period.end_time = 870;
-
-    // 三限前半 13:00 -> 13:40
-    third_earlyhalf_period.number = "三限";
-    third_earlyhalf_period.start_time = 780;
-    third_earlyhalf_period.end_time = 820;
-
-    // 三限後半 13:50 -> 14:30
-    third_latehalf_period.number = "三限";
-    third_latehalf_period.start_time = 830;
-    third_latehalf_period.end_time = 870;
-
-    // 四限 14:40 -> 16:10
-    fourth_period.number = "四限";
-    fourth_period.start_time = 880;
-    fourth_period.end_time = 970;
-
-    // 四限前半 14:40 -> 15:20
-    fourth_earlyhalf_period.number = "四限";
-    fourth_earlyhalf_period.start_time = 880;
-    fourth_earlyhalf_period.end_time = 920;
-
-    // 四限後半 15:30 -> 16:10
-    fourth_latehalf_period.number = "四限";
-    fourth_latehalf_period.start_time = 930;
-    fourth_latehalf_period.end_time = 970;
-
-    // 五限 16:20 -> 17:50
-    fifth_period.number = "五限";
-    fifth_period.start_time = 980;
-    fifth_period.end_time = 1070;
-
-    // 五限前半 16:20 -> 17:00
-    fifth_earlyhalf_period.number = "五限";
-    fifth_earlyhalf_period.start_time = 980;
-    fifth_earlyhalf_period.end_time = 1020;
-
-    // 五限後半 17:10 -> 17:50
-    fifth_latehalf_period.number = "五限";
-    fifth_latehalf_period.start_time = 1030;
-    fifth_latehalf_period.end_time = 1070;
 
     // 月曜日の時間割を設定する
     Class Monday_class_schedule[6] =
@@ -636,58 +553,6 @@ void print_now_next_class_info(Day day)
     }
 }
 
-// 配列の中に'\n'があるか判定する
-bool in_n(int n, char s[n])
-{
-    for (int i = 0; i < n; i++)
-    {
-        if (s[i] == '\n')
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
-// 何限かを得る
-float get_period(char *q)
-{
-    char s[4];
-    while (true)
-    {
-        printf("%s: ", q);
-        if (fgets(s, sizeof(s), stdin) == NULL)
-        {
-            printf("Nothing from stdin\n");
-            return -1;
-        }
-        float n = atof(s);
-
-        while (!(in_n(4, s)))
-        {
-            if (fgets(s, sizeof(s), stdin) == NULL)
-            {
-                return -1;
-            }
-        }
-
-        printf("\n");
-
-        if (n == 1 ||
-            n == 2 ||
-            n == 3 ||
-            n == 4 ||
-            n == 5)
-        {
-            return n;
-        }
-        else if (2 < n && n < 3)
-        {
-            return n;
-        }
-    }
-}
-
 // リミットに間に合う最後の電車のindex
 int determine_last_train(int limit_time, TrainSchedule *timetable, int commute_counter)
 {
@@ -758,70 +623,10 @@ int determine_first_train(int start_time, TrainSchedule *timetable, int counter)
     return -1;
 }
 
-// 0~timeまでの整数を受け付ける
-int get_limit_time(int time)
-{
-    while (true)
-    {
-        char limit_s[4];
-        char limit_sub_s[4];
-        if (fgets(limit_sub_s, sizeof(limit_sub_s), stdin) == NULL)
-        {
-            printf("Nothing from stdin\n");
-            return -1;
-        }
-        strcpy(limit_s, limit_sub_s);
-
-        while (!in_n(4, limit_sub_s))
-        {
-            if (fgets(limit_sub_s, sizeof(limit_sub_s), stdin) == NULL)
-            {
-                return -1;
-            }
-        }
-
-        int limit;
-        int count = 0;
-        if (in_n(4, limit_s))
-        {
-            count = sscanf(limit_s, "%2d\n", &limit);
-        }
-
-        if (count == 1 && 0 <= limit && limit <= time)
-        {
-            return limit;
-        }
-    }
-}
-
 // 0時からの分を24時間表記で出力する
 void print_converted_time(int minutes)
 {
     printf("%02d:%02d\n", minutes / 60, minutes % 60);
-}
-
-// commuteかreturnを得る
-int get_commute_or_return(char s[10])
-{
-    char sub_s[10];
-    // 行きか帰りか選ぶ
-    printf("commute or return?\n");
-    if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
-    {
-        printf("Nothing from stdin\n");
-        return 1;
-    }
-    strcpy(s, sub_s);
-
-    while (!in_n(10, sub_s))
-    {
-        if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
-        {
-            return 1;
-        }
-    }
-
-    return 0;
 }
 
 // class_schedule[index]がn限を指すようにする
@@ -873,28 +678,6 @@ int install_timetable(TrainSchedule *timetable, FILE *f)
     }
 
     return counter;
-}
-
-// 一文字を得る
-int get_one_char(char s[3])
-{
-    char sub_s[3];
-    if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
-    {
-        printf("Nothing from stdin\n");
-        return 1;
-    }
-    strcpy(s, sub_s);
-
-    while (!in_n(3, sub_s))
-    {
-        if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
-        {
-            return 1;
-        }
-    }
-
-    return 0;
 }
 
 // 電車を3本まで表示
@@ -970,7 +753,7 @@ int from_prepare_to_print(int day_kind, Day *week)
         return 1;
     }
 
-    int commute_counter = install_timetable(commute_weekday_timetable, f_commute);
+    int commute_counter = install_timetable(week[day_kind].commute_timetable, f_commute);
 
     fclose(f_commute);
 
@@ -990,7 +773,7 @@ int from_prepare_to_print(int day_kind, Day *week)
     int limit_arrival_time = limit_time - TIME_BETWEEN_STATION_UNIVERSITY;
 
     // 間に合う最後の電車を確定させる
-    int index_last_train = determine_last_train(limit_arrival_time, commute_weekday_timetable, commute_counter);
+    int index_last_train = determine_last_train(limit_arrival_time, week[day_kind].commute_timetable, commute_counter);
     if (index_last_train == -1)
     {
         printf("No train exists\n");
