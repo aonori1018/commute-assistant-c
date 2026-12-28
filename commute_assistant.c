@@ -384,6 +384,10 @@ int main(void)
                     else if (strcmp(s, "2\n") == 0)
                     {
                         float priode = get_priod();
+                        if (priode == -1)
+                        {
+                            return 1;
+                        }
 
                         printf("\n");
 
@@ -631,12 +635,19 @@ float get_priod(void)
     while (true)
     {
         printf("何限から: ");
-        fgets(s, sizeof(s), stdin);
+        if (fgets(s, sizeof(s), stdin) == NULL)
+        {
+            printf("Nothing from stdin\n");
+            return -1;
+        }
         float n = atof(s);
 
         while (!(in_n(4, s)))
         {
-            fgets(s, sizeof(s), stdin);
+            if (fgets(s, sizeof(s), stdin) == NULL)
+            {
+                return -1;
+            }
         }
 
         printf("\n");
@@ -920,6 +931,10 @@ int from_prepare_to_print(int day_kind, Day *week)
     fclose(f_commute);
 
     float n = get_priod();
+    if (n == -1)
+    {
+        return 1;
+    }
 
     // class_schedule[index]がn限を指すようにindexを設定する
     int index = get_index(n);
