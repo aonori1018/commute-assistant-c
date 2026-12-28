@@ -66,7 +66,7 @@ int determin_last_train(int limit_time, TrainSchedule *timetable, int commute_co
 int determin_first_train(int start_time, TrainSchedule *timetable, int return_counter);
 int get_limit_time(int time);
 void print_converted_time(int minutes);
-void get_commute_or_return(char s[10]);
+int get_commute_or_return(char s[10]);
 int get_index(float n);
 FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
@@ -288,7 +288,11 @@ int main(void)
                     break;
                 }
 
-                from_prepare_to_print(day_kind + 1, week);
+                int judge = from_prepare_to_print(day_kind + 1, week);
+                if (judge == 1)
+                {
+                    return 1;
+                }
 
                 return 0;
             }
@@ -309,13 +313,21 @@ int main(void)
         while (true)
         {
             char s[10];
-            get_commute_or_return(s);
+            int judge = get_commute_or_return(s);
+            if (judge == 1)
+            {
+                return 1;
+            }
 
             printf("\n");
 
             if (strcmp(s, "commute\n") == 0)
             {
-                from_prepare_to_print(day_kind, week);
+                int judge = from_prepare_to_print(day_kind, week);
+                if (judge == 1)
+                {
+                    return 1;
+                }
                 
                 sleep(30);
                 while (true)
@@ -396,7 +408,11 @@ int main(void)
         while (true)
         {
             char s[10];
-            get_commute_or_return(s);
+            int judge = get_commute_or_return(s);
+            if (judge == 1)
+            {
+                return 1;
+            }
 
             if (strcmp(s, "commute\n") == 0)
             {
@@ -727,18 +743,27 @@ void print_converted_time(int minutes)
 }
 
 // commuteかreturnを得る
-void get_commute_or_return(char s[10])
+int get_commute_or_return(char s[10])
 {
     char sub_s[10];
     // 行きか帰りか選ぶ
     printf("commute or return?\n");
-    fgets(sub_s, sizeof(sub_s), stdin);
+    if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
+    {
+        printf("Nothing from stdin\n");
+        return 1;
+    }
     strcpy(s, sub_s);
 
     while (!in_n(10, sub_s))
     {
-        fgets(sub_s, sizeof(sub_s), stdin);
+        if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
+        {
+            return 1;
+        }
     }
+
+    return 0;
 }
 
 // class_schedule[index]がn限を指すようにする
