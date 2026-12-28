@@ -4,7 +4,6 @@
 #include <string.h>
 #include <stdbool.h>
 #include <unistd.h>
-#include <ctype.h>
 #include <stdlib.h>
 
 typedef struct
@@ -70,7 +69,7 @@ int get_commute_or_return(char s[10]);
 int get_index(float n);
 FILE *open_timetable(char *s_1, char *s_2);
 int install_timetable(TrainSchedule *timetable, FILE *f);
-int get_1_or_2(char s[3]);
+int get_one_char(char s[3]);
 void print_123trains(TrainSchedule *timetable, int first_train_index, int counter);
 void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *class_schedule, int index, int day_kind);
 int from_prepare_to_print(int day_kind, Day *week);
@@ -250,34 +249,20 @@ int main(void)
         while (true)
         {
             printf("明日の予定を確認する y/n\n");
-            char c;
-            int counter = 0;
-            char s;
-            do
+            char s[3];
+            int judge = get_one_char(s);
+            if (judge == 1)
             {
-                scanf("%c", &s);
-                counter++;
-                if (counter == 1)
-                {
-                    c = s;
-                }
-                else if (counter == 3)
-                {
-                    c = '\n';
-                    while (s != '\n')
-                    {
-                        scanf("%c", &s);
-                    }
-                }
-            } while (s != '\n');
+                return 1;
+            }
 
             printf("\n");
 
-            if (c == 'n')
+            if (strcmp(s, "n\n") == 0 || strcmp(s, "N\n") == 0)
             {
                 break;
             }
-            else if (tolower(c) == 'y')
+            else if (strcmp(s, "y\n") == 0 || strcmp(s, "Y\n") == 0)
             {
                 printf("明日の時間割\n");
                 print_class_schedule(week[(day_kind + 1) % 7].class_schedule);
@@ -359,7 +344,7 @@ int main(void)
                     printf("授業後 -> 2\n");
 
                     char s[3];
-                    int judge = get_1_or_2(s);
+                    int judge = get_one_char(s);
                     if (judge == 1)
                     {
                         return 1;
@@ -442,7 +427,7 @@ int main(void)
                     printf("今すぐ->2\n");
 
                     char s[3];
-                    int judge = get_1_or_2(s);
+                    int judge = get_one_char(s);
                     if (judge == 1)
                     {
                         return 1;
@@ -455,9 +440,17 @@ int main(void)
 
                         printf("○○:\n");
                         int hour = get_limit_time(25);
+                        if (hour == -1)
+                        {
+                            return 1;
+                        }
 
                         printf("□□:\n");
                         int min = get_limit_time(59);
+                        if (min == -1)
+                        {
+                            return 1;
+                        }
 
                         // 入力された時間を0時からの分にする
                         int time = hour * 60 + min;
@@ -733,12 +726,19 @@ int get_limit_time(int time)
     {
         char limit_s[4];
         char limit_sub_s[4];
-        fgets(limit_sub_s, sizeof(limit_sub_s), stdin);
+        if (fgets(limit_sub_s, sizeof(limit_sub_s), stdin) == NULL)
+        {
+            printf("Nothing from stdin\n");
+            return -1;
+        }
         strcpy(limit_s, limit_sub_s);
 
         while (!in_n(4, limit_sub_s))
         {
-            fgets(limit_sub_s, sizeof(limit_sub_s), stdin);
+            if (fgets(limit_sub_s, sizeof(limit_sub_s), stdin) == NULL)
+            {
+                return -1;
+            }
         }
 
         int limit;
@@ -831,8 +831,8 @@ int install_timetable(TrainSchedule *timetable, FILE *f)
     return counter;
 }
 
-// 1または2を得る
-int get_1_or_2(char s[3])
+// 一文字を得る
+int get_one_char(char s[3])
 {
     char sub_s[3];
     if (fgets(sub_s, sizeof(sub_s), stdin) == NULL)
