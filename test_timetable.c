@@ -123,10 +123,23 @@ void test_install_timetable(void)
     assert(f != NULL);
 
     TrainSchedule timetable[50];
-    assert(install_timetable(timetable, f) == 4);
-
+    assert(install_timetable(timetable, f, 50) == 4);
     assert(timetable[3].depart_time == 19 * 60 + 45);
     assert(timetable[3].arrival_time == 20 * 60 + 11);
 
+    FILE *f_small = fopen("test_timetable.txt", "r");
+    assert(f_small != NULL);
+
+    TrainSchedule small_timetable[2];
+    assert(install_timetable(small_timetable, f_small, 2) == -1);
+    
+    FILE *f_just = fopen("test_timetable.txt", "r");
+    assert(f_just != NULL);
+
+    TrainSchedule just_timetable[4];
+    assert(install_timetable(just_timetable, f_just, 4) == 4);
+
     fclose(f);
+    fclose(f_small);
+    fclose(f_just);
 }

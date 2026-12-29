@@ -121,7 +121,7 @@ FILE *open_timetable(char *s_1, char *s_2)
 }
 
 // ダイヤを得て本数を返す
-int install_timetable(TrainSchedule *timetable, FILE *f)
+int install_timetable(TrainSchedule *timetable, FILE *f, int size)
 {
     char line[20];
     int counter = 0;
@@ -132,6 +132,11 @@ int install_timetable(TrainSchedule *timetable, FILE *f)
         if (TS.depart_time == 0 && TS.arrival_time == 0)
         {
             continue;
+        }
+        if (counter >= size)
+        {
+            printf("too many trains\n");
+            return -1;
         }
         timetable[counter] = TS;
         counter++;
@@ -222,7 +227,12 @@ int from_open_to_close(char *s_1, char *s_2, TrainSchedule *timetable)
         return -1;
     }
 
-    int counter = install_timetable(timetable, f);
+    int counter = install_timetable(timetable, f, 500);
+    if (counter == -1)
+    {
+        fclose(f);
+        return -1;
+    }
 
     fclose(f);
 
