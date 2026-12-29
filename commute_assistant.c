@@ -9,7 +9,7 @@
 #include "class_schedule.h"
 #include "timetable.h"
 
-#define TIME_BETWEEN_STATION_UNIVERSITY 13
+#define TIME_BETWEEN_STATION_UNIVERSITY 10
 
 // 各限の情報 {名前, 始まり, 終わり} 時刻は0時からの分
 Period first_period = {"一限", 530, 620}; // 一限 8:50 -> 10:20
@@ -43,33 +43,33 @@ int main(void)
     // 月曜日の時間割を設定する
     Class Monday_class_schedule[6] =
         {
-            {.period = first_period, "データサイエンス概論", "オンライン"},
-            {.period = second_period, "なし", "なし"},
-            {.period = lunch_period, "Active English", "7502"},
-            {.period = third_period, "関わりの心理学", "K603"},
-            {.period = fourth_period, "プログラミング基礎", "カナル会館3階"},
-            {.period = fifth_period, "プログラミング基礎", "カナル会館3階"},
+            {.period = first_period, "数学A", "101"},
+            {.period = second_period, "英語", "201"},
+            {.period = lunch_period, "なし", "なし"},
+            {.period = third_period, "なし", "なし"},
+            {.period = fourth_period, "物理学", "102"},
+            {.period = fifth_period, "なし", "なし"},
     };
 
     // 火曜日の時間割を設定する
     Class Tuesday_class_schedule[6] =
         {
-            {.period = first_period, "計測実験(講義)", "K302"},
-            {.period = second_latehalf_period, "Active English", "7502"},
+            {.period = first_period, "なし", "なし"},
+            {.period = second_earlyhalf_period, "英会話", "202"},
             {.period = lunch_period, "なし", "なし"},
-            {.period = third_period, "線形代数(講義)", "K505"},
-            {.period = fourth_period, "経済政策入門", "K606"},
-            {.period = fifth_period, "計算機概論", "K504"},
+            {.period = third_period, "プログラミング", "PC室"},
+            {.period = fourth_period, "プログラミング", "PC室"},
+            {.period = fifth_period, "なし", "なし"},
     };
 
     // 水曜日の時間割を設定する
     Class Wednesday_class_schedule[6] =
         {
-            {.period = first_period, "解析学(講義)", "K606"},
-            {.period = second_earlyhalf_period, "Active English", "7502"},
-            {.period = lunch_period, "なし", "なし"},
-            {.period = third_period, "なし", "なし"},
-            {.period = fourth_period, "解析学(演習)", "K406"},
+            {.period = first_period, "化学", "103"},
+            {.period = second_period, "なし", "なし"},
+            {.period = lunch_period, "昼休みゼミ", "301"},
+            {.period = third_period, "数学B", "101"},
+            {.period = fourth_period, "なし", "なし"},
             {.period = fifth_period, "なし", "なし"},
     };
 
@@ -77,22 +77,22 @@ int main(void)
     Class Thursday_class_schedule[6] =
         {
             {.period = first_period, "なし", "なし"},
-            {.period = second_period, "なし", "なし"},
-            {.period = lunch_period, "Active English", "7502"},
-            {.period = third_period, "統計的方法", "K505"},
+            {.period = second_latehalf_period, "統計学", "104"},
+            {.period = lunch_period, "なし", "なし"},
+            {.period = third_period, "英語", "201"},
             {.period = fourth_period, "なし", "なし"},
-            {.period = fifth_period, "なし", "なし"},
+            {.period = fifth_period, "歴史学", "105"},
     };
 
     // 金曜日の時間割を設定する
     Class Friday_class_schedule[6] =
         {
-            {.period = first_period, "線形代数(演習)", "K207"},
-            {.period = second_period, "なし", "なし"},
-            {.period = lunch_period, "Active English", "7502"},
-            {.period = third_period, "なし", "なし"},
-            {.period = fourth_period, "計測実験", "実験室"},
-            {.period = fifth_period, "計測実験", "実験室"},
+            {.period = first_period, "物理学", "102"},
+            {.period = second_period, "体育", "体育館"},
+            {.period = lunch_period, "なし", "なし"},
+            {.period = third_period, "実験", "実験室"},
+            {.period = fourth_period, "実験", "実験室"},
+            {.period = fifth_period, "なし", "なし"},
     };
 
     // 休日の時間割を設定する

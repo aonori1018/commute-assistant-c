@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "timetable.h"
 
-#define TIME_PREPARE 90
-#define TIME_BETWEEN_HOME_STATION_SUNNY 15
-#define TIME_BETWEEN_HOME_STATION_RAINY 35
+#define TIME_PREPARE 60
+#define TIME_BETWEEN_HOME_STATION_SUNNY 10
+#define TIME_BETWEEN_HOME_STATION_RAINY 20
 
 // oo:oo->00:00のそれぞれの時刻を０時からの分で表現する
 TrainSchedule convert(char *p)
