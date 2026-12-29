@@ -203,17 +203,12 @@ int main(void)
 
             else if (strcmp(s, "return\n") == 0)
             {
-                // ダイヤを取得する
-                FILE *f_return = open_timetable("return", "weekday");
-                if (f_return == NULL)
+                int return_counter = from_open_to_close("return", "weekday", week[day_kind].return_timetable);
+                if (return_counter == -1)
                 {
                     return 1;
                 }
-
-                int return_counter = install_timetable(return_weekday_timetable, f_return);
-
-                fclose(f_return);
-
+                
                 while (true)
                 {
                     printf("今すぐ -> 1\n");
@@ -292,16 +287,11 @@ int main(void)
 
             if (strcmp(s, "commute\n") == 0)
             {
-                // ダイヤを取得する
-                FILE *f_commute = open_timetable("commute", "holiday");
-                if (f_commute == NULL)
+                int commute_counter = from_open_to_close("commute", "holiday", week[day_kind].commute_timetable);
+                if (commute_counter == -1)
                 {
                     return 1;
                 }
-
-                int commute_counter = install_timetable(commute_holiday_timetable, f_commute);
-
-                fclose(f_commute);
 
                 while (true)
                 {
@@ -380,16 +370,12 @@ int main(void)
 
             else if (strcmp(s, "return\n") == 0)
             {
-                FILE *f_return = open_timetable("return", "holiday");
-                if (f_return == NULL)
+                int counter_return = from_open_to_close("return", "holiday", week[day_kind].return_timetable);
+                if (counter_return == -1)
                 {
                     return 1;
                 }
-
-                int counter_return = install_timetable(return_holiday_timetable, f_return);
-
-                fclose(f_return);
-
+                
                 int now_minutes = p->tm_hour * 60 + p->tm_min;
                 now_minutes = convert_time(now_minutes);
 
@@ -412,17 +398,12 @@ int main(void)
 
 int from_prepare_to_print(int day_kind, Day *week)
 {
-    // ダイヤを取得する
-    FILE *f_commute = open_timetable("commute", "weekday");
-    if (f_commute == NULL)
+    int commute_counter = from_open_to_close("commute", "weekday", week[day_kind].commute_timetable);
+    if (commute_counter == -1)
     {
         return 1;
     }
-
-    int commute_counter = install_timetable(week[day_kind].commute_timetable, f_commute);
-
-    fclose(f_commute);
-
+    
     float n = get_period("何限から");
     if (n == -1)
     {

@@ -212,3 +212,19 @@ int convert_time(int min)
     }
     return min;
 }
+
+int  from_open_to_close(char *s_1, char *s_2, TrainSchedule *timetable)
+{
+    // ダイヤを取得する
+    FILE *f = open_timetable(s_1, s_2);
+    if (f == NULL)
+    {
+        return -1;
+    }
+    
+    int counter = install_timetable(timetable, f);
+
+    fclose(f);
+
+    return counter;
+}
