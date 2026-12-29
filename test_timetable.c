@@ -5,12 +5,14 @@
 void test_convert(void);
 void test_determine_last_train(void);
 void test_determine_first_train(void);
+void test_convert_time(void);
 
 int main(void)
 {
     test_convert();
     test_determine_last_train();
     test_determine_first_train();
+    test_convert_time();
 
     printf("OK\n");
 }
@@ -105,4 +107,10 @@ void test_determine_first_train(void)
     assert(determine_first_train(10 * 60, TS_1, 1) == 0);
     assert(determine_first_train(10 * 60 + 1, TS_1, 1) == -1);
     assert(determine_first_train(10 * 60 + 30, TS_1, 1) == -1);
+}
+
+void test_convert_time(void)
+{
+    assert(convert_time(119) == 119 + 24 * 60);
+    assert(convert_time(120) == 120);
 }

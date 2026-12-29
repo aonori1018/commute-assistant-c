@@ -203,3 +203,12 @@ void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *cla
         printf("授業開始時間 %02d:%02d\n", class_schedule[index].period.start_time / 60, class_schedule[index].period.start_time % 60);
     }
 }
+
+int convert_time(int min)
+{
+    if (min < 120)
+    {
+        min += 24 * 60;
+    }
+    return min;
+}
