@@ -81,10 +81,6 @@ int determine_first_train(int start_time, TrainSchedule *timetable, int counter)
             {
                 return 0;
             }
-            if (start_time <= timetable[1].depart_time)
-            {
-                return 1;
-            }
         }
 
         if (timetable[mid].depart_time < start_time)
