@@ -6,6 +6,7 @@ void test_convert(void);
 void test_determine_last_train(void);
 void test_determine_first_train(void);
 void test_convert_time(void);
+void test_install_timetable(void);
 
 int main(void)
 {
@@ -13,6 +14,7 @@ int main(void)
     test_determine_last_train();
     test_determine_first_train();
     test_convert_time();
+    test_install_timetable();
 
     printf("OK\n");
 }
@@ -113,4 +115,18 @@ void test_convert_time(void)
 {
     assert(convert_time(119) == 119 + 24 * 60);
     assert(convert_time(120) == 120);
+}
+
+void test_install_timetable(void)
+{
+    FILE *f = fopen("test_timetable.txt", "r");
+    assert(f != NULL);
+
+    TrainSchedule timetable[50];
+    assert(install_timetable(timetable, f) == 4);
+
+    assert(timetable[3].depart_time == 19 * 60 + 45);
+    assert(timetable[3].arrival_time == 20 * 60 + 11);
+
+    fclose(f);
 }
