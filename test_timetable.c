@@ -2,6 +2,17 @@
 #include <stdio.h>
 #include "timetable.h"
 
+void test_convert(void);
+void test_determine_last_train(void);
+
+int main(void)
+{
+    test_convert();
+    test_determine_last_train();
+
+    printf("OK\n");
+}
+
 void test_convert(void)
 {
     assert(convert("6:00 -> 06:59").depart_time == 6 * 60);
@@ -28,9 +39,32 @@ void test_convert(void)
     assert(convert("000012:00030 -> 000013:0000").arrival_time == 13 * 60);
 }
 
-int main(void)
+void test_determine_last_train(void)
 {
-    test_convert();
+    TrainSchedule timetable[5] =
+    {
+        {7 * 60, 8 * 60},
+        {8 * 60, 9 * 60},
+        {9 * 60, 10 * 60},
+        {10 * 60, 11 * 60},
+        {11 * 60, 12 * 60}
+    };
+    TrainSchedule TS[1];
 
-    printf("OK\n");
+    assert(determine_last_train(7 * 60 + 30, timetable, 5) == -1);
+    assert(determine_last_train(7 * 60 + 59, timetable, 5) == -1);
+    assert(determine_last_train(8 * 60, timetable, 5) == 0);
+    assert(determine_last_train(8 * 60 + 30, timetable, 5) == 0);
+    assert(determine_last_train(8 * 60 + 59, timetable, 5) == 0);
+    assert(determine_last_train(9 * 60, timetable, 5) == 1);
+    assert(determine_last_train(9 * 60 + 30, timetable, 5) == 1);
+    assert(determine_last_train(9 * 60 + 59, timetable, 5) == 1);
+    assert(determine_last_train(10 * 60, timetable, 5) == 2);
+    assert(determine_last_train(10 * 60 + 30, timetable, 5) == 2);
+    assert(determine_last_train(10 * 60 + 59, timetable, 5) == 2);
+    assert(determine_last_train(11 * 60, timetable, 5) == 3);
+    assert(determine_last_train(11 * 60 + 59, timetable, 5) == 3);
+    assert(determine_last_train(12 * 60, timetable, 5) == 4);
+    assert(determine_last_train(12 * 60 + 30, timetable, 5) == 4);
+    assert(determine_last_train(12 * 60, TS, 0) == -1);
 }
