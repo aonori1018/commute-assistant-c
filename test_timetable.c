@@ -4,11 +4,13 @@
 
 void test_convert(void);
 void test_determine_last_train(void);
+void test_determine_first_train(void);
 
 int main(void)
 {
     test_convert();
     test_determine_last_train();
+    test_determine_first_train();
 
     printf("OK\n");
 }
@@ -67,4 +69,40 @@ void test_determine_last_train(void)
     assert(determine_last_train(12 * 60, timetable, 5) == 4);
     assert(determine_last_train(12 * 60 + 30, timetable, 5) == 4);
     assert(determine_last_train(12 * 60, TS, 0) == -1);
+}
+
+void test_determine_first_train(void)
+{
+    TrainSchedule timetable[5] =
+    {
+        {7 * 60, 8 * 60},
+        {8 * 60, 9 * 60},
+        {9 * 60, 10 * 60},
+        {10 * 60, 11 * 60},
+        {11 * 60, 12 * 60}
+    };
+    TrainSchedule TS_0[1];   
+    TrainSchedule TS_1[1] = {{10 * 60, 11 * 60}};
+
+    assert(determine_first_train(6 * 60 + 30, timetable, 5) == 0);
+    assert(determine_first_train(7 * 60, timetable, 5) == 0);
+    assert(determine_first_train(7 * 60 + 1, timetable, 5) == 1);
+    assert(determine_first_train(7 * 60 + 30, timetable, 5) == 1);
+    assert(determine_first_train(8 * 60, timetable, 5) == 1);
+    assert(determine_first_train(8 * 60 + 1, timetable, 5) == 2);
+    assert(determine_first_train(8 * 60 + 30, timetable, 5) == 2);
+    assert(determine_first_train(9 * 60, timetable, 5) == 2);
+    assert(determine_first_train(9 * 60 + 1, timetable, 5) == 3);
+    assert(determine_first_train(9 * 60 + 30, timetable, 5) == 3);
+    assert(determine_first_train(10 * 60, timetable, 5) == 3);
+    assert(determine_first_train(10 * 60 + 1, timetable, 5) == 4);
+    assert(determine_first_train(10 * 60 + 30, timetable, 5) == 4);
+    assert(determine_first_train(11 * 60, timetable, 5) == 4);
+    assert(determine_first_train(11 * 60 + 1, timetable, 5) == -1);
+    assert(determine_first_train(12 * 60, timetable, 5) == -1);
+    assert(determine_first_train(12 * 60, TS_0, 0) == -1);
+    assert(determine_first_train(9 * 60 + 30, TS_1, 1) == 0);
+    assert(determine_first_train(10 * 60, TS_1, 1) == 0);
+    assert(determine_first_train(10 * 60 + 1, TS_1, 1) == -1);
+    assert(determine_first_train(10 * 60 + 30, TS_1, 1) == -1);
 }
