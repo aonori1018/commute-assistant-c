@@ -213,7 +213,7 @@ int convert_time(int min)
     return min;
 }
 
-int  from_open_to_close(char *s_1, char *s_2, TrainSchedule *timetable)
+int from_open_to_close(char *s_1, char *s_2, TrainSchedule *timetable)
 {
     // ダイヤを取得する
     FILE *f = open_timetable(s_1, s_2);
@@ -221,10 +221,26 @@ int  from_open_to_close(char *s_1, char *s_2, TrainSchedule *timetable)
     {
         return -1;
     }
-    
+
     int counter = install_timetable(timetable, f);
 
     fclose(f);
 
     return counter;
+}
+
+int from_get_first_t_print(int min, TrainSchedule *timetable, int counter)
+{
+    int first_train_index = determine_first_train(min, timetable, counter);
+    if (first_train_index == -1)
+    {
+        printf("No train exists\n");
+        return 1;
+    }
+
+    printf("\n");
+
+    print_123trains(timetable, first_train_index, counter);
+
+    return 0;
 }

@@ -13,5 +13,6 @@ void print_123trains(TrainSchedule *timetable, int first_train_index, int counte
 void print_leave_time(TrainSchedule *timetable, int index_last_train, Class *class_schedule, int index, int day_kind);
 int convert_time(int min);
 int from_open_to_close(char *s_1, char *s_2, TrainSchedule *timetable);
+int from_get_first_t_print(int min, TrainSchedule *timetable, int counter);
 
 #endif

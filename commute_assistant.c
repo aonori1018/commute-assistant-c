@@ -221,22 +221,17 @@ int main(void)
                         return 1;
                     }
 
-                    printf("\n");
-
                     if (strcmp(s, "1\n") == 0)
                     {
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
                         now_minutes = convert_time(now_minutes);
 
-                        int first_train_index = determine_first_train(now_minutes, return_weekday_timetable, return_counter);
-                        if (first_train_index == -1)
+                        int judge =from_get_first_t_print(now_minutes, return_weekday_timetable, return_counter);
+                        if (judge == 1)
                         {
-                            printf("No train exists\n");
                             return 1;
                         }
-
-                        print_123trains(return_weekday_timetable, first_train_index, return_counter);
-
+                        
                         break;
                     }
                     else if (strcmp(s, "2\n") == 0)
@@ -247,20 +242,15 @@ int main(void)
                             return 1;
                         }
 
-                        printf("\n");
-
                         // class_schedule[index]が指定された限を指すようにindexを設定する
                         int index = get_index(period);
 
-                        int first_train_index = determine_first_train(week[day_kind].class_schedule[index].period.end_time, return_weekday_timetable, return_counter);
-                        if (first_train_index == -1)
+                        int judge = from_get_first_t_print(week[day_kind].class_schedule[index].period.end_time, return_weekday_timetable, return_counter);
+                        if (judge == 1)
                         {
-                            printf("No train exists\n");
                             return 1;
                         }
-
-                        print_123trains(return_weekday_timetable, first_train_index, return_counter);
-
+                        
                         break;
                     }
                 }
@@ -350,16 +340,11 @@ int main(void)
                         int now_minutes = p->tm_hour * 60 + p->tm_min;
                         now_minutes = convert_time(now_minutes);
 
-                        int first_train_index = determine_first_train(now_minutes, commute_holiday_timetable, commute_counter);
-                        if (first_train_index == -1)
+                        int judge = from_get_first_t_print(now_minutes, commute_holiday_timetable, commute_counter);
+                        if (judge == 1)
                         {
-                            printf("No train exists\n");
                             return 1;
                         }
-
-                        printf("\n");
-
-                        print_123trains(commute_holiday_timetable, first_train_index, commute_counter);
 
                         break;
                     }
@@ -379,16 +364,11 @@ int main(void)
                 int now_minutes = p->tm_hour * 60 + p->tm_min;
                 now_minutes = convert_time(now_minutes);
 
-                int first_train_index = determine_first_train(now_minutes, return_holiday_timetable, counter_return);
-                if (first_train_index == -1)
+                int judge = from_get_first_t_print(now_minutes, return_holiday_timetable, counter_return);
+                if (judge == 1)
                 {
-                    printf("No train exists\n");
                     return 1;
                 }
-
-                printf("\n");
-
-                print_123trains(return_holiday_timetable, first_train_index, counter_return);
 
                 break;
             }
