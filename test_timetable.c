@@ -19,7 +19,7 @@ int main(void)
 
 void test_convert(void)
 {
-    assert(convert("6:00 -> 06:59").depart_time == 6);
+    assert(convert("6:00 -> 06:59").depart_time == 6 * 60);
     assert(convert("6:00 -> 06:59").arrival_time == 6 * 60 + 59);
     assert(convert("00:00 -> 0:59").depart_time == 24 * 60);
     assert(convert("00:00 -> 0:59").arrival_time == 24 * 60 + 59);
